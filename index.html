@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Controle de Locações — Integrado ao Drive (V7)</title>
+<title>Controle de Locações — Integrado ao Drive (V7.1)</title>
 <style>
   :root{
     --ink: #0f172a;
@@ -236,6 +236,41 @@
   input.pct-input.auto{color:var(--muted);font-style:italic;}
   .badge-hist{font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:10px;background:var(--muted);color:#fff;margin-left:5px;white-space:nowrap;}
   .ctr-alerta{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:8px;padding:10px 12px;font-size:12.5px;margin-bottom:12px;line-height:1.5;}
+
+  /* ===== Aviso de inconsistências entre cadastro e contratos ===== */
+  #alertConsistencia{background:#fff7ed;border:2px solid #ea580c;border-radius:8px;padding:12px 16px;margin:0 0 20px;font-size:13.5px;line-height:1.6;color:var(--ink);}
+  #alertConsistencia ul{margin:6px 0 0;padding-left:20px;}
+  #alertConsistencia li{margin-bottom:4px;}
+  [data-theme="dark"] #alertConsistencia{background:#3b2410;border-color:#ea580c;}
+
+  /* ===== Legibilidade (tema claro): todo texto em preto =====
+     Cores ficam só em bordas e fundos, como sinal extra; o texto não
+     depende de distinguir verde, vermelho ou laranja. */
+  html:not([data-theme="dark"]){ --ink:#000000; --muted:#000000; }
+  html:not([data-theme="dark"]) body{ color:#000; }
+  html:not([data-theme="dark"]) .card h2,
+  html:not([data-theme="dark"]) .global-input label,
+  html:not([data-theme="dark"]) .tag.ocup,
+  html:not([data-theme="dark"]) .tag.vazia,
+  html:not([data-theme="dark"]) .pct-aviso,
+  html:not([data-theme="dark"]) .ctr-alerta,
+  html:not([data-theme="dark"]) tr.needs-reajuste td,
+  html:not([data-theme="dark"]) tr.reajuste-proximo td,
+  html:not([data-theme="dark"]) #alertReajuste { color:#000 !important; }
+  html:not([data-theme="dark"]) .btn:not(.primary),
+  html:not([data-theme="dark"]) [style*="color:var(--danger)"],
+  html:not([data-theme="dark"]) [style*="color:var(--ok)"],
+  html:not([data-theme="dark"]) [style*="color:var(--accent)"],
+  html:not([data-theme="dark"]) [style*="color:var(--brand)"],
+  html:not([data-theme="dark"]) [style*="color:var(--brand2)"],
+  html:not([data-theme="dark"]) [style*="color:var(--muted)"] { color:#000 !important; }
+  /* Botões e abas sobre a barra azul do topo continuam brancos */
+  html:not([data-theme="dark"]) header .btn.ghost:not(.primary){ color:#fff !important; }
+  html:not([data-theme="dark"]) #alertReajuste{ background:#fef3c7; border-left-color:#b45309; box-shadow:none; border:1px solid #f59e0b; border-left:6px solid #b45309; }
+  html:not([data-theme="dark"]) #alertReajuste.aviso-proximo{ background:#dbeafe; border:1px solid #60a5fa; border-left:6px solid #1d4ed8; }
+  .tab{ opacity:.85; }
+  /* Cores de alerta preservadas nas bordas dos botões, com borda mais grossa */
+  html:not([data-theme="dark"]) .btn.sm[style*="border-color"]{ border-width:2px; font-weight:600; }
   [data-theme="dark"] .ctr-alerta{background:#3b2410;border-color:#9a3412;color:#fdba74;}
 </style>
 </head>
@@ -243,7 +278,7 @@
 
 <header>
   <div>
-    <h1>Locações <span id="versaoApp">V7</span></h1>
+    <h1>Locações <span id="versaoApp">V7.1</span></h1>
   </div>
   <div class="month-nav">
     <button class="btn sm ghost" onclick="mudarMes(-1)">‹</button>
@@ -275,6 +310,7 @@
     ⚠️ Nenhuma planilha conectada ainda. <button class="linklike" onclick="openConfig()">Clique aqui para colar a URL do seu Apps Script</button> e começar a sincronizar.
   </div>
   <div id="alertReajuste"></div>
+  <div id="alertConsistencia" style="display:none;"></div>
 
   <div class="search-bar">
     <input type="text" id="searchBox" placeholder="🔎 Buscar por nº da sala ou nome do inquilino..." oninput="aplicarFiltro()">
@@ -861,7 +897,7 @@ function atualizarAlertConfig(){
 // ESTADO
 // ============================================================
 // Versão exibida no app e nos relatórios. Altere aqui a cada nova entrega.
-const VERSAO_APP = 'V7';
+const VERSAO_APP = 'V7.1';
 const VERSAO_DATA = '01/12/2026';
 (function(){
   const el = document.getElementById('versaoApp');
@@ -1338,6 +1374,69 @@ function sincronizarSala(k){
   }
 }
 
+// ============================================================
+// VERIFICAÇÃO DE CONSISTÊNCIA: cadastro da sala × contratos
+// Não corrige nada sozinha (só o usuário sabe qual lado está certo);
+// lista o que não bate e aponta como resolver.
+// ============================================================
+function normNome(n){ return String(n || '').trim().toUpperCase().replace(/\s+/g, ' '); }
+
+function verificarConsistencia(){
+  const problemas = [];
+  const mh = mesHojeReal();
+
+  Object.keys(salas).sort((a,b)=>a.localeCompare(b, undefined, {numeric:true})).forEach(k => {
+    const s = salas[k];
+    const ctrs = Array.isArray(s.contratos) ? s.contratos : [];
+    if(!ctrs.length) return; // sem contratos, o cadastro é a única referência
+    const vig = contratoVigente(k);
+    const ocupCad = s.status === 'ocup';
+    const itens = [];
+
+    ctrs.filter(c => c.dataFim && c.dataFim <= c.dataInicio).forEach(c => {
+      itens.push(`o contrato de <b>${escapeHtml(c.inquilino)}</b> tem saída no mesmo dia do início (${fmtData(c.dataInicio)}). ` +
+        `Provavelmente é um registro duplicado: exclua-o, ou corrija a data de saída em ✏️ Editar.`);
+    });
+
+    if(ocupCad && !vig){
+      itens.push(`o Cadastro mostra a sala <b>ocupada</b> por <b>${escapeHtml(s.nome)}</b>, mas nenhum contrato está vigente; ` +
+        `por isso as abas mensais mostram a sala <b>vazia</b>. Reabra o contrato (✏️ Editar → apagar a data de saída) ou cadastre o contrato atual.`);
+    } else if(!ocupCad && vig){
+      itens.push(`o Cadastro mostra a sala <b>vazia</b>, mas o contrato de <b>${escapeHtml(vig.inquilino)}</b> está vigente. ` +
+        `Se o inquilino saiu, use 🚪 Encerrar contrato.`);
+    } else if(ocupCad && vig && normNome(vig.inquilino) !== normNome(s.nome)){
+      itens.push(`o Cadastro está em nome de <b>${escapeHtml(s.nome)}</b>, mas o contrato vigente é de <b>${escapeHtml(vig.inquilino)}</b>.`);
+    } else if(!ocupCad && !vig && ocupadaNoMes(k, mh)){
+      const ult = ctrs.filter(c => c.dataFim).sort((a,b) => String(b.dataFim).localeCompare(String(a.dataFim)))[0];
+      if(ult && mesDe(ult.dataFim) === mh){
+        itens.push(`a sala está vazia no Cadastro, mas o mês atual ainda é cobrado de <b>${escapeHtml(ult.inquilino)}</b>, ` +
+          `porque a saída foi em ${fmtData(ult.dataFim)} (o mês da saída conta como ocupado). ` +
+          `Se ${escapeHtml(ult.inquilino)} saiu no mês anterior, corrija a data de saída em ✏️ Editar. ` +
+          `Se a data estiver certa, ignore: este aviso some no próximo mês.`);
+      }
+    }
+
+    itens.forEach(t => problemas.push({ sala: k, texto: t }));
+  });
+  return problemas;
+}
+
+function renderConsistencia(){
+  const box = document.getElementById('alertConsistencia');
+  if(!box) return;
+  const probs = verificarConsistencia();
+  if(!probs.length){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  const salasAfetadas = [...new Set(probs.map(p => p.sala))];
+  box.style.display = 'block';
+  box.innerHTML =
+    `<b>⚠️ Cadastro e contratos não batem em ${salasAfetadas.length} sala(s).</b> ` +
+    `Até corrigir, as abas mensais podem mostrar essas salas de forma diferente do Cadastro.` +
+    `<ul>` + probs.map(p =>
+      `<li><b>Sala ${escapeHtml(p.sala)}:</b> ${p.texto} ` +
+      `<button class="btn sm" style="margin-left:4px;" onclick="abrirContratos('${p.sala}')">📄 Abrir contratos</button></li>`
+    ).join('') + `</ul>`;
+}
+
 // Correção única dos contratos gravados antes da separação prazo × saída.
 // Uma "data de fim" no futuro era, na prática, o prazo do contrato.
 function migrarContratos(){
@@ -1534,7 +1633,7 @@ async function salvarContrato(){
   if(!nome)   return alert('Informe o nome do inquilino.');
   if(!inicio) return alert('Informe a data de início da vigência.');
   if(termino && termino < inicio) return alert('O término previsto não pode ser anterior ao início.');
-  if(fim && fim < inicio) return alert('A data de saída não pode ser anterior ao início.');
+  if(fim && fim <= inicio) return alert('A data de saída precisa ser depois do início do contrato.\n\nSe o contrato não chegou a valer, exclua-o em vez de encerrá-lo.');
 
   const arr = getContratos(k);
   const editando = contratoEditando ? arr.find(x => x.id === contratoEditando) : null;
@@ -1707,7 +1806,7 @@ function encerrarContrato(id){
   if(txt === null) return;
   const data = lerDataBR(txt);
   if(!data) return alert('Data inválida. Use o formato DD/MM/AAAA.');
-  if(data < c.dataInicio) return alert('A saída não pode ser anterior ao início do contrato.');
+  if(data <= c.dataInicio) return alert('A saída precisa ser depois do início do contrato.\n\nSe o contrato não chegou a valer, exclua-o em vez de encerrá-lo.');
 
   const mesSaida = mesDe(data);
   const mesVazia = mesSeguinte(mesSaida);
@@ -2443,7 +2542,7 @@ function renderAll(){
     if (visivel) visiveis++;
     const rowHidden = visivel ? '' : 'hidden-by-search ';
 
-    let classVazia = isOcup ? rowHidden + 'empty' : rowHidden.trim();
+    let classVazia = isOcup ? rowHidden.trim() : rowHidden + 'empty';
     let badgeReajuste = '';
 
     if (isOcup && needsReajuste) {
@@ -2540,6 +2639,8 @@ function renderAll(){
   } else {
     bannerAlerta.style.display = 'none';
   }
+
+  renderConsistencia();
 
   document.querySelector('#tblSalas tbody').innerHTML = hCad;
   document.querySelector('#tblIptu tbody').innerHTML = hIptu;
