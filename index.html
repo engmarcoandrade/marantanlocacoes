@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Controle de Locações — Integrado ao Drive (V6)</title>
+<title>Controle de Locações — Integrado ao Drive (V7)</title>
 <style>
   :root{
     --ink: #0f172a;
@@ -243,7 +243,7 @@
 
 <header>
   <div>
-    <h1>Locações V6</h1>
+    <h1>Locações <span id="versaoApp">V7</span></h1>
   </div>
   <div class="month-nav">
     <button class="btn sm ghost" onclick="mudarMes(-1)">‹</button>
@@ -860,6 +860,15 @@ function atualizarAlertConfig(){
 // ============================================================
 // ESTADO
 // ============================================================
+// Versão exibida no app e nos relatórios. Altere aqui a cada nova entrega.
+const VERSAO_APP = 'V7';
+const VERSAO_DATA = '01/12/2026';
+(function(){
+  const el = document.getElementById('versaoApp');
+  if(el){ el.textContent = VERSAO_APP; el.title = `Versão ${VERSAO_APP} — ${VERSAO_DATA}`; }
+  document.title = `Controle de Locações — Integrado ao Drive (${VERSAO_APP})`;
+})();
+
 let salas = {};
 let meses = {};
 let curMonth = new Date().toISOString().slice(0,7);
@@ -1244,7 +1253,7 @@ function gerarRelatorio(tipo){
   </table>
 
   <div class="rodape">
-    <span>Documento gerado pelo sistema Locações V6 em ${hoje}.</span>
+    <span>Documento gerado pelo sistema Locações ${VERSAO_APP} em ${hoje}.</span>
     <span>Total conferido com a fatura ${isAgua ? 'CAESB' : 'CEB'}: R$ ${brl(somaValores)} / R$ ${brl(totalFatura)}</span>
   </div>
 
