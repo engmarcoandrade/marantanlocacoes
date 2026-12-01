@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Controle de Locações — Integrado ao Drive (V7.1)</title>
+<title>Controle de Locações — Integrado ao Drive (V7.2)</title>
 <style>
   :root{
     --ink: #0f172a;
@@ -278,7 +278,7 @@
 
 <header>
   <div>
-    <h1>Locações <span id="versaoApp">V7.1</span></h1>
+    <h1>Locações <span id="versaoApp">V7.2</span></h1>
   </div>
   <div class="month-nav">
     <button class="btn sm ghost" onclick="mudarMes(-1)">‹</button>
@@ -897,7 +897,7 @@ function atualizarAlertConfig(){
 // ESTADO
 // ============================================================
 // Versão exibida no app e nos relatórios. Altere aqui a cada nova entrega.
-const VERSAO_APP = 'V7.1';
+const VERSAO_APP = 'V7.2';
 const VERSAO_DATA = '01/12/2026';
 (function(){
   const el = document.getElementById('versaoApp');
@@ -907,7 +907,10 @@ const VERSAO_DATA = '01/12/2026';
 
 let salas = {};
 let meses = {};
-let curMonth = new Date().toISOString().slice(0,7);
+// Data de hoje no horário LOCAL (toISOString usa UTC: depois das 21h do último
+// dia do mês, em Brasília, ele já devolvia o mês seguinte).
+function hojeISO(){ const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+let curMonth = hojeISO().slice(0,7);
 let editKey = null;
 let temAlteracaoPendente = false;
 let filtroBusca = '';
@@ -1051,7 +1054,7 @@ function fazerBackup(){
   const blob = new Blob([JSON.stringify({salas, meses}, null, 2)], {type: 'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `backup-locacoes-${new Date().toISOString().slice(0,10)}.json`;
+  a.download = `backup-locacoes-${hojeISO()}.json`;
   a.click();
 }
 
@@ -1335,7 +1338,7 @@ function mesSeguinte(m){
   mo++; if(mo > 12){ mo = 1; y++; }
   return `${y}-${String(mo).padStart(2,'0')}`;
 }
-function mesHojeReal(){ return new Date().toISOString().slice(0,7); }
+function mesHojeReal(){ return hojeISO().slice(0,7); }
 function vesperaDe(dataISO){
   const d = new Date(dataISO + 'T12:00:00');
   d.setDate(d.getDate() - 1);
@@ -1440,7 +1443,7 @@ function renderConsistencia(){
 // Correção única dos contratos gravados antes da separação prazo × saída.
 // Uma "data de fim" no futuro era, na prática, o prazo do contrato.
 function migrarContratos(){
-  const hoje = new Date().toISOString().slice(0,10);
+  const hoje = hojeISO();
   const mh = mesHojeReal();
   const corrigidas = [];
   let mudou = false;
@@ -1801,7 +1804,7 @@ function encerrarContrato(id){
   const c = getContratos(k).find(x => x.id === id);
   if(!c || c.dataFim) return;
 
-  const hoje = new Date().toISOString().slice(0,10);
+  const hoje = hojeISO();
   const txt = prompt(`Data de saída de ${c.inquilino} (DD/MM/AAAA):`, fmtData(hoje));
   if(txt === null) return;
   const data = lerDataBR(txt);
@@ -1991,7 +1994,7 @@ function garantirMes(m){
       // reescrevam o histórico quando a sala trocar de locatário.
       // Só grava para o mês corrente ou futuro: em meses passados criados
       // agora, o nome atual seria um chute sobre o passado.
-      const mesHoje = new Date().toISOString().slice(0,7);
+      const mesHoje = mesHojeReal();
       const s = salas[num] || {};
       if(m >= mesHoje && s.status === 'ocup' && s.nome && s.nome !== 'VAZIA'){
         meses[m].unidades[num].inquilino = s.nome;
@@ -2127,6 +2130,8 @@ function limparPctAgua(){
 }
 function salvarLeituraColetiva(val){ meses[curMonth].globais.leituraColetiva = val === '' ? '' : parseNum(val); salvarDados(); }
 function salvarUnit(num, campo, val){
+  garantirMes(curMonth);
+  if(!meses[curMonth].unidades[num]) return alert(`A sala ${num} não foi encontrada neste mês. Recarregue a página.`);
   if(campo.includes('cobrar')) meses[curMonth].unidades[num][campo] = val;
   else if(campo==='extra_desc') meses[curMonth].unidades[num][campo] = val;
   else if(campo==='agua_leitura') meses[curMonth].unidades[num][campo] = val === '' ? '' : parseNum(val);
@@ -2303,7 +2308,7 @@ function confirmarReajuste(){
 
   // Registro do reajuste: fica no contrato vigente (ou na sala, se não houver contrato)
   const registro = {
-    data: new Date().toISOString().slice(0,10),
+    data: hojeISO(),
     mesVigencia: mesVig,
     indice: 'IGP-M',
     periodo: reajusteIndice ? reajusteIndice.periodo : '',
@@ -2464,9 +2469,9 @@ function passaFiltro(num, nome){
 // RENDERIZAÇÃO
 // ============================================================
 function renderAll(){
-  if(!meses[curMonth]) {
-    meses[curMonth] = { globais: { caesb: 0, ceb: 0, corretagem: 10, modoRateioAgua: 'consumo', leituraColetiva: '' }, unidades: {} };
-  }
+  // Sempre prepara o mês com todas as salas. Antes, ao abrir o app direto num
+  // mês novo, o mês era criado SEM as salas e nenhum lançamento era gravado.
+  garantirMes(curMonth);
 
   document.getElementById('mlabel').textContent = formatMonth(curMonth);
   const mDados = meses[curMonth];
