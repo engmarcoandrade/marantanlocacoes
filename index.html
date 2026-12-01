@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Controle de Locações — Integrado ao Drive (V7.2)</title>
+<title>Controle de Locações — Integrado ao Drive (V7.3)</title>
 <style>
   :root{
     --ink: #0f172a;
@@ -278,7 +278,7 @@
 
 <header>
   <div>
-    <h1>Locações <span id="versaoApp">V7.2</span></h1>
+    <h1>Locações <span id="versaoApp">V7.3</span></h1>
   </div>
   <div class="month-nav">
     <button class="btn sm ghost" onclick="mudarMes(-1)">‹</button>
@@ -897,7 +897,7 @@ function atualizarAlertConfig(){
 // ESTADO
 // ============================================================
 // Versão exibida no app e nos relatórios. Altere aqui a cada nova entrega.
-const VERSAO_APP = 'V7.2';
+const VERSAO_APP = 'V7.3';
 const VERSAO_DATA = '01/12/2026';
 (function(){
   const el = document.getElementById('versaoApp');
@@ -1863,6 +1863,7 @@ function toggleTheme(){
   document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
 }
 function showTab(id, el){
+  confirmarCampoEmEdicao();
   document.querySelectorAll('.panel, .tab').forEach(e => e.classList.remove('active'));
   document.getElementById('panel-'+id).classList.add('active');
   el.classList.add('active');
@@ -1870,6 +1871,7 @@ function showTab(id, el){
 }
 
 function mudarMes(dir){
+  confirmarCampoEmEdicao();
   let [y, m] = curMonth.split('-').map(Number);
   m += dir;
   if(m<1){ m=12; y--; } else if(m>12){ m=1; y++; }
@@ -2081,8 +2083,22 @@ function excluirSala(k){
   salvarDados();
 }
 
+// Grava o campo que ainda está sendo digitado (o valor só é salvo ao sair do
+// campo). Chamado antes de qualquer ação que redesenhe a tabela, para que
+// nenhuma leitura digitada se perca.
+function confirmarCampoEmEdicao(exceto){
+  const el = document.activeElement;
+  if(el && el !== exceto && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') && typeof el.onchange === 'function'){
+    el.dispatchEvent(new Event('change'));
+    el.blur();
+  }
+}
 function salvarGlobal(tipo, val){ meses[curMonth].globais[tipo] = parseNum(val); salvarDados(); }
-function salvarModoRateioAgua(modo){ meses[curMonth].globais.modoRateioAgua = modo; salvarDados(); }
+function salvarModoRateioAgua(modo){
+  confirmarCampoEmEdicao(document.getElementById('selModoRateioAgua'));
+  meses[curMonth].globais.modoRateioAgua = modo;
+  salvarDados();
+}
 
 // ===== Percentuais do rateio linear =====
 function salasMarcadasAgua(){
