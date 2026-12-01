@@ -487,6 +487,24 @@
   </div>
 </dialog>
 
+<dialog id="dlgReajuste">
+  <div class="dlg-head" id="rjTitulo">Aplicar Reajuste</div>
+  <div class="dlg-body">
+    <div id="rjInfo" class="ctr-meta" style="font-size:13.5px;margin-bottom:12px;"></div>
+    <div id="rjIndice" class="pct-aviso auto" style="margin-bottom:12px;">⏳ Buscando o IGP-M no Banco Central...</div>
+    <div class="grid2">
+      <div class="fld"><label>Percentual de reajuste (%)</label><input class="num" id="rjPct" placeholder="0,00" oninput="atualizarPreviaReajuste()"></div>
+      <div class="fld"><label>Vale a partir de (mês)</label><input type="month" id="rjMes" oninput="atualizarPreviaReajuste()"></div>
+    </div>
+    <div id="rjPrevia" style="margin-top:8px;"></div>
+    <p class="hint" style="margin-bottom:0;">O novo valor é arredondado <b>para cima, para o real inteiro</b>. Percentual negativo é aplicado como 0%. Os meses anteriores ao mês indicado mantêm o valor antigo.</p>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn" onclick="dlgReajuste.close()">Cancelar</button>
+    <button class="btn primary" onclick="confirmarReajuste()">📈 Aplicar Reajuste</button>
+  </div>
+</dialog>
+
 <dialog id="dlgNovoContrato">
   <div class="dlg-head" id="dlgNovoContratoTitle">Novo Contrato</div>
   <div class="dlg-body">
@@ -583,6 +601,9 @@ function doPost(e) {
     if (corpo.acao === 'excluirContrato') {
       return responder(excluirContrato(corpo));
     }
+    if (corpo.acao === 'igpm') {
+      return responder(buscarIgpm());
+    }
 
     salvarDados(corpo);
     return responder({ ok: true });
@@ -597,6 +618,19 @@ function responder(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+
+// ===== IGP-M (Banco Central, serie 189) =====
+// Usado quando o navegador nao consegue consultar a API do BC diretamente.
+
+function buscarIgpm() {
+  const url = 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.189/dados/ultimos/12?formato=json';
+  const resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true, headers: { 'Accept': 'application/json' } });
+  if (resp.getResponseCode() !== 200) {
+    return { ok: false, erro: 'Banco Central respondeu com codigo ' + resp.getResponseCode() };
+  }
+  return { ok: true, dados: JSON.parse(resp.getContentText()) };
 }
 
 
@@ -1411,6 +1445,10 @@ function renderContratos(){
             ${vigente ? 'Situação: <b>em vigor</b>' : `Saída do inquilino: <b>${fmtData(c.dataFim)}</b>`}<br>
             Locação: <b>R$ ${brl(c.valor)}</b>${c.arquivoNome ? ' · Arquivo: ' + escapeHtml(c.arquivoNome) : ''}
             ${c.obs ? '<br>Obs.: ' + escapeHtml(c.obs) : ''}
+            ${Array.isArray(c.reajustes) && c.reajustes.length ? '<br><b>Reajustes:</b>' + c.reajustes.map(r =>
+              `<br>· ${formatMonth(r.mesVigencia)}: ${brl(r.pctAplicado)}% ` +
+              `${r.manual ? '(informado manualmente)' : `(IGP-M ${escapeHtml(r.periodo)}${r.pctIndice < 0 ? `: ${brl(r.pctIndice)}%, aplicado 0%` : ''})`} — ` +
+              `R$ ${brl(r.anterior)} → <b>R$ ${brl(r.novo)}</b>`).join('') : ''}
           </div>
         </div>
         <span class="ctr-tag ${vigente ? 'on' : 'off'}">${vigente ? 'Vigente' : 'Encerrado'}</span>
@@ -2001,6 +2039,182 @@ function marcarReajustado(num){
   salvarDados();
 }
 
+// ============================================================
+// REAJUSTE DO ALUGUEL (IGP-M)
+// Percentual exato do índice; novo valor arredondado para cima até o
+// real inteiro; acumulado negativo vira 0%. Meses anteriores ao mês de
+// vigência ficam congelados com o valor antigo.
+// ============================================================
+let reajusteSala = null;
+let reajusteIndice = null; // { pct, periodo } do IGP-M obtido
+
+function somarMeses(m, n){
+  let [y, mo] = m.split('-').map(Number);
+  mo += n;
+  while(mo > 12){ mo -= 12; y++; }
+  while(mo < 1){ mo += 12; y--; }
+  return `${y}-${String(mo).padStart(2,'0')}`;
+}
+
+const MESES_ABREV = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function mesAbrevBC(dataBC){ // '01/11/2025' -> 'nov/2025'
+  const p = String(dataBC).split('/');
+  return p.length === 3 ? `${MESES_ABREV[Number(p[1]) - 1]}/${p[2]}` : dataBC;
+}
+
+function calcularNovoAluguel(atual, pct){
+  if(!(pct > 0)) return atual;  // 0% ou negativo: mantém o valor
+  return Math.ceil(Number((atual * (1 + pct / 100)).toFixed(2)) - 0.000001);
+}
+
+// Busca os 12 últimos meses do IGP-M (série 189 do Banco Central):
+// 1º direto pelo navegador; se bloqueado, pelo Apps Script.
+async function obterIgpm(){
+  const urlBC = 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.189/dados/ultimos/12?formato=json';
+  let dados = null;
+
+  try{
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 8000);
+    const r = await fetch(urlBC, { signal: ctrl.signal });
+    clearTimeout(t);
+    if(r.ok) dados = await r.json();
+  } catch(e){ /* bloqueado pelo navegador: tenta pelo Apps Script */ }
+
+  if(!Array.isArray(dados) || !dados.length){
+    const api = getApiUrl();
+    if(!api) throw new Error('Sem acesso direto ao Banco Central e sem planilha conectada.');
+    const r = await fetch(api, {
+      method: 'POST', redirect: 'follow',
+      body: JSON.stringify({ acao: 'igpm' }),
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+    });
+    let j;
+    try { j = JSON.parse(await r.text()); }
+    catch(e){ throw new Error('O Apps Script não respondeu. Confira se o Code.gs novo foi colado e reimplantado.'); }
+    if(!j.ok) throw new Error(j.erro || 'Falha ao consultar o IGP-M.');
+    dados = j.dados;
+  }
+
+  if(!Array.isArray(dados) || dados.length < 12) throw new Error('O Banco Central não retornou os 12 meses do índice.');
+  const fator = dados.reduce((f, d) => f * (1 + parseFloat(String(d.valor).replace(',', '.')) / 100), 1);
+  return {
+    pct: Number(((fator - 1) * 100).toFixed(2)),
+    periodo: `${mesAbrevBC(dados[0].data)} a ${mesAbrevBC(dados[dados.length - 1].data)}`
+  };
+}
+
+async function abrirReajuste(num){
+  const s = salas[num];
+  if(!s) return;
+  reajusteSala = num;
+  reajusteIndice = null;
+
+  const base = s.ultimoReajuste || s.dataInicio;
+  const aniversario = base ? somarMeses(base, 12) : mesHojeReal();
+  // Reajuste atrasado: por padrão vale a partir do mês atual, sem mexer em boletos já emitidos
+  const mesPadrao = aniversario < mesHojeReal() ? mesHojeReal() : aniversario;
+
+  document.getElementById('rjTitulo').innerText = `Aplicar Reajuste — Sala ${num}`;
+  document.getElementById('rjInfo').innerHTML =
+    `Inquilino: <b>${escapeHtml(s.nome || '—')}</b><br>` +
+    `Aluguel atual: <b>R$ ${brl(s.loc)}</b><br>` +
+    `Base do último reajuste: <b>${formatMonth(base)}</b> · Aniversário: <b>${formatMonth(aniversario)}</b>`;
+  document.getElementById('rjPct').value = '';
+  document.getElementById('rjMes').value = mesPadrao;
+  const box = document.getElementById('rjIndice');
+  box.className = 'pct-aviso auto';
+  box.innerHTML = '⏳ Buscando o IGP-M no Banco Central...';
+  atualizarPreviaReajuste();
+  dlgReajuste.showModal();
+
+  try{
+    const ind = await obterIgpm();
+    if(reajusteSala !== num) return; // caixa foi trocada enquanto buscava
+    reajusteIndice = ind;
+    const aplicado = Math.max(0, ind.pct);
+    document.getElementById('rjPct').value = brl(aplicado);
+    box.className = 'pct-aviso ok';
+    box.innerHTML = `✔ IGP-M acumulado em 12 meses (<b>${ind.periodo}</b>): <b>${brl(ind.pct)}%</b>` +
+      (ind.pct < 0 ? `<br>Índice negativo: será aplicado <b>0%</b> (aluguel mantido).` : '');
+  } catch(erro){
+    if(reajusteSala !== num) return;
+    box.className = 'pct-aviso err';
+    box.innerHTML = `⚠️ Não foi possível buscar o IGP-M automaticamente (${escapeHtml(erro.message)}).<br>Digite o percentual manualmente.`;
+  }
+  atualizarPreviaReajuste();
+}
+
+function atualizarPreviaReajuste(){
+  const s = salas[reajusteSala];
+  const alvo = document.getElementById('rjPrevia');
+  if(!s){ alvo.innerHTML = ''; return; }
+  const txt = document.getElementById('rjPct').value.trim();
+  if(txt === ''){ alvo.innerHTML = ''; return; }
+  const pct = Math.max(0, parseNum(txt));
+  const novo = calcularNovoAluguel(Number(s.loc) || 0, pct);
+  const dif = novo - (Number(s.loc) || 0);
+  alvo.className = 'pct-aviso ok';
+  alvo.innerHTML = `Novo aluguel: <b>R$ ${brl(novo)}</b> &nbsp;(+ R$ ${brl(dif)} por mês, reajuste de ${brl(pct)}%)`;
+}
+
+function confirmarReajuste(){
+  const num = reajusteSala;
+  const s = salas[num];
+  if(!s) return;
+
+  const txt = document.getElementById('rjPct').value.trim();
+  if(txt === '') return alert('Informe o percentual de reajuste.');
+  const pctDigitado = parseNum(txt);
+  const pct = Math.max(0, pctDigitado);
+  const mesVig = document.getElementById('rjMes').value;
+  if(!/^\d{4}-\d{2}$/.test(mesVig)) return alert('Informe o mês a partir do qual o reajuste vale.');
+
+  const anterior = Number(s.loc) || 0;
+  const novo = calcularNovoAluguel(anterior, pct);
+
+  let msg = `Aplicar reajuste de ${brl(pct)}% na sala ${num}?\n\n` +
+    `Aluguel: R$ ${brl(anterior)} → R$ ${brl(novo)}\nVale a partir de: ${formatMonth(mesVig)}`;
+  if(mesVig < mesHojeReal()){
+    msg += `\n\n⚠️ Atenção: o mês escolhido é anterior ao mês atual. Os meses de ${formatMonth(mesVig)} em diante ` +
+      `passarão a mostrar o valor reajustado, inclusive boletos que talvez já tenham sido emitidos.`;
+  }
+  if(!confirm(msg)) return;
+
+  // Meses anteriores à vigência mantêm o valor antigo
+  congelarHistorico(num, mesVig);
+  // Meses já criados a partir da vigência passam a usar o novo valor
+  Object.keys(meses).forEach(m => {
+    if(m < mesVig) return;
+    const u = meses[m].unidades && meses[m].unidades[num];
+    if(u && u.loc_mes !== undefined) delete u.loc_mes;
+  });
+
+  s.loc = novo;
+  s.ultimoReajuste = mesVig;
+
+  // Registro do reajuste: fica no contrato vigente (ou na sala, se não houver contrato)
+  const registro = {
+    data: new Date().toISOString().slice(0,10),
+    mesVigencia: mesVig,
+    indice: 'IGP-M',
+    periodo: reajusteIndice ? reajusteIndice.periodo : '',
+    pctIndice: reajusteIndice ? reajusteIndice.pct : null,
+    pctAplicado: pct,
+    manual: !reajusteIndice || Math.abs(Math.max(0, reajusteIndice.pct) - pctDigitado) > 0.005,
+    anterior: anterior,
+    novo: novo
+  };
+  const vig = contratoVigente(num);
+  const alvo = vig || s;
+  if(!Array.isArray(alvo.reajustes)) alvo.reajustes = [];
+  alvo.reajustes.push(registro);
+
+  dlgReajuste.close();
+  reajusteSala = null;
+  salvarDados();
+}
+
 // Busca a leitura anterior de forma robusta: percorre meses anteriores
 // até encontrar um valor lançado; se não encontrar nenhum, cai na leitura
 // inicial cadastrada na sala (corrigindo o bug do primeiro mês).
@@ -2257,7 +2471,7 @@ function renderAll(){
     const qtdCtr = Array.isArray(s.contratos) ? s.contratos.length : 0;
 
     const btnReajustar = (isOcup && (needsReajuste || reajustePróximo))
-      ? `<button class="btn sm" style="color:var(--ok);border-color:var(--ok);" onclick="marcarReajustado('${num}')" title="Marca o mês atual como último reajuste">✔ Marcar Reajustado</button> `
+      ? `<button class="btn sm" style="color:var(--ok);border-color:var(--ok);" onclick="abrirReajuste('${num}')" title="Calcula e aplica o reajuste no valor do aluguel">📈 Aplicar Reajuste</button> `
       : '';
 
     hCad += `<tr ${classAttr}><td><b>${num}</b></td><td>${tagAtual}</td><td>${nomeComBadge}</td><td>${txtInicio} <span style="color:var(--muted);font-size:11px"> (Base: ${txtReajuste})</span></td><td class="num">${brl(s.loc)}</td><td class="num">${brl(s.iptu)}</td><td>${btnReajustar}<button class="btn sm" onclick="abrirContratos('${num}')" title="Contratos em PDF desta sala">📄 Contratos${qtdCtr ? `<span class="badge-ctr">${qtdCtr}</span>` : ''}</button> <button class="btn sm" onclick="openSala('${num}')">Editar</button> <button class="btn sm ghost" style="color:var(--danger); border-color:var(--danger);" onclick="excluirSala('${num}')">Excluir</button></td></tr>`;
