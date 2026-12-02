@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Controle de Locações — Integrado ao Drive (V7.3)</title>
+<title>Controle de Locações — Integrado ao Drive (V7.4)</title>
 <style>
   :root{
     --ink: #0f172a;
@@ -278,7 +278,7 @@
 
 <header>
   <div>
-    <h1>Locações <span id="versaoApp">V7.3</span></h1>
+    <h1>Locações <span id="versaoApp">V7.4</span></h1>
   </div>
   <div class="month-nav">
     <button class="btn sm ghost" onclick="mudarMes(-1)">‹</button>
@@ -360,7 +360,7 @@
         <label style="margin-right:0;">Modo de Rateio:</label>
         <select id="selModoRateioAgua" onchange="salvarModoRateioAgua(this.value)" style="padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-family:var(--sans);font-size:13.5px;">
           <option value="consumo">Por Consumo (leitura individual)</option>
-          <option value="linear">Linear (percentual por sala)</option>
+          <option value="linear">Linear (dividido entre as salas, ajustável)</option>
         </select>
       </div>
 
@@ -368,7 +368,7 @@
         <div id="avisoPctAgua"></div>
         <button class="btn sm" onclick="distribuirPctIgual()" title="Preenche todas as salas marcadas com o mesmo percentual">⚖️ Distribuir igualmente</button>
         <button class="btn sm" onclick="normalizarPctAgua()" title="Ajusta proporcionalmente os percentuais digitados para somarem exatamente 100%">🎯 Ajustar para 100%</button>
-        <button class="btn sm ghost" onclick="limparPctAgua()" title="Apaga os percentuais e volta à divisão igualitária automática">↺ Limpar percentuais</button>
+        <button class="btn sm" onclick="limparPctAgua()" title="Apaga os ajustes (percentuais e valores) e volta à divisão igualitária da fatura original">↺ Voltar à divisão igualitária</button>
       </div>
 
       <div id="boxLeituraColetiva" class="global-input" style="display:none;">
@@ -897,7 +897,7 @@ function atualizarAlertConfig(){
 // ESTADO
 // ============================================================
 // Versão exibida no app e nos relatórios. Altere aqui a cada nova entrega.
-const VERSAO_APP = 'V7.3';
+const VERSAO_APP = 'V7.4';
 const VERSAO_DATA = '01/12/2026';
 (function(){
   const el = document.getElementById('versaoApp');
@@ -1162,7 +1162,7 @@ function escapeHtml(s){
 
 function gerarRelatorio(tipo){
   const isAgua = tipo === 'agua';
-  const { calc, totConsumo, modoRateioAgua, perdaConsumo, usarPctAgua } = calcularCompetencia();
+  const { calc, totConsumo, modoRateioAgua, perdaConsumo, usarPctAgua, usarValorAgua } = calcularCompetencia();
   const mDados = meses[curMonth];
   const totalFatura = isAgua ? mDados.globais.caesb : mDados.globais.ceb;
 
@@ -1208,7 +1208,9 @@ function gerarRelatorio(tipo){
   let infoRateio = '';
   if(isAgua){
     if(modoRateioAgua === 'linear'){
-      infoRateio = usarPctAgua
+      infoRateio = usarValorAgua
+        ? `Critério de rateio: <b>valor definido por sala</b> — a cada unidade foi atribuído um valor, conforme a coluna "Valor" abaixo.`
+        : usarPctAgua
         ? `Critério de rateio: <b>percentual definido por sala</b> — a cada unidade foi atribuído um percentual do valor total da fatura, conforme a coluna "% Rateio" abaixo.`
         : `Critério de rateio: <b>divisão igualitária</b> — o valor total da fatura foi dividido em partes iguais entre as ${n} sala(s) listada(s).`;
     } else {
@@ -1276,7 +1278,9 @@ function gerarRelatorio(tipo){
     </div>
     <div class="meta">
       Competência: <b>${formatMonth(curMonth)}</b><br>
-      Valor total da fatura: <b>R$ ${brl(totalFatura)}</b><br>
+      ${isAgua && mDados.globais.caesbFatura !== undefined && Math.abs(mDados.globais.caesbFatura - totalFatura) >= 0.005
+        ? `Valor da fatura CAESB: <b>R$ ${brl(mDados.globais.caesbFatura)}</b><br>Total rateado: <b>R$ ${brl(totalFatura)}</b><br>`
+        : `Valor total da fatura: <b>R$ ${brl(totalFatura)}</b><br>`}
       Emitido em: ${hoje}
     </div>
   </div>
@@ -2093,17 +2097,88 @@ function confirmarCampoEmEdicao(exceto){
     el.blur();
   }
 }
-function salvarGlobal(tipo, val){ meses[curMonth].globais[tipo] = parseNum(val); salvarDados(); }
+function salvarGlobal(tipo, val){
+  const g = meses[curMonth].globais;
+  if(tipo === 'caesb'){
+    const novo = parseNum(val);
+    if(modoValorAgua() && Math.abs(novo - (Number(g.caesb) || 0)) >= 0.005){
+      if(!confirm(`Os valores de água estão ajustados por sala (total de R$ ${brl(g.caesb)}).\n\n` +
+        `Ao alterar o total da fatura para R$ ${brl(novo)}, esses ajustes serão descartados e a fatura volta a ser dividida igualmente. Continuar?`)){
+        renderAll(); return;
+      }
+      descartarValoresAgua();
+    }
+    delete g.caesbFatura; // o valor digitado passa a ser a fatura de referência
+  }
+  g[tipo] = parseNum(val);
+  salvarDados();
+}
+
+// ===== Ajuste manual dos valores em R$ (rateio linear) =====
+function round2(n){ return Math.round((Number(n) || 0) * 100) / 100; }
+function salasCobrarAgua(){
+  const u = meses[curMonth].unidades;
+  return Object.keys(salas).filter(k => u[k] && u[k].agua_cobrar !== false && (ocupadaNoMes(k, curMonth) || !vaziaForaDoLinear(curMonth)));
+}
+function modoValorAgua(){
+  const u = (meses[curMonth] && meses[curMonth].unidades) || {};
+  return Object.keys(salas).some(k => u[k] && u[k].agua_cobrar !== false && (ocupadaNoMes(k, curMonth) || !vaziaForaDoLinear(curMonth)) && u[k].agua_valor !== undefined && u[k].agua_valor !== '' && u[k].agua_valor !== null);
+}
+function somarValoresAgua(){
+  const u = meses[curMonth].unidades;
+  return round2(salasCobrarAgua().reduce((t, k) => t + parseNum(u[k].agua_valor), 0));
+}
+function descartarValoresAgua(){
+  const u = meses[curMonth].unidades;
+  Object.keys(u).forEach(k => { delete u[k].agua_valor; });
+}
+// Volta o total para o valor da conta digitado originalmente (se foi alterado pelos ajustes)
+function restaurarFaturaOriginalAgua(){
+  const g = meses[curMonth].globais;
+  if(g.caesbFatura !== undefined){ g.caesb = g.caesbFatura; delete g.caesbFatura; }
+}
+
+function salvarValorAgua(num, val){
+  garantirMes(curMonth);
+  const g = meses[curMonth].globais, u = meses[curMonth].unidades;
+  if(!u[num]) return;
+  if(!modoValorAgua()){
+    // Primeiro ajuste: fixa em R$ os valores atuais de todas as salas e guarda a fatura original
+    const { calc } = calcularCompetencia();
+    if(g.caesbFatura === undefined) g.caesbFatura = Number(g.caesb) || 0;
+    salasCobrarAgua().forEach(k => { u[k].agua_valor = round2(calc[k] ? calc[k].valorAgua : 0); });
+    Object.keys(u).forEach(k => { delete u[k].agua_pct; });
+  }
+  u[num].agua_valor = round2(parseNum(val));
+  g.caesb = somarValoresAgua();
+  salvarDados();
+}
+
 function salvarModoRateioAgua(modo){
   confirmarCampoEmEdicao(document.getElementById('selModoRateioAgua'));
-  meses[curMonth].globais.modoRateioAgua = modo;
+  const g = meses[curMonth].globais;
+  if(modo === 'consumo' && (modoValorAgua() || g.caesbFatura !== undefined)){
+    const orig = g.caesbFatura !== undefined ? g.caesbFatura : g.caesb;
+    if(!confirm(`Os valores de água estão ajustados por sala (total de R$ ${brl(g.caesb)}).\n\n` +
+      `No rateio por consumo, esses ajustes serão descartados e será usada a fatura original de R$ ${brl(orig)}. Continuar?`)){
+      renderAll(); return;
+    }
+    descartarValoresAgua();
+    restaurarFaturaOriginalAgua();
+  }
+  g.modoRateioAgua = modo;
   salvarDados();
 }
 
 // ===== Percentuais do rateio linear =====
+// A partir desta competência, sala vazia não participa do rateio LINEAR da água.
+// Meses anteriores mantêm a regra antiga para não alterar boletos já emitidos.
+const AGUA_LINEAR_SO_OCUPADAS_DESDE = '2026-12';
+function vaziaForaDoLinear(m){ return m >= AGUA_LINEAR_SO_OCUPADAS_DESDE; }
+
 function salasMarcadasAgua(){
   const u = meses[curMonth].unidades;
-  return Object.keys(salas).filter(num => u[num] && u[num].agua_cobrar !== false);
+  return Object.keys(salas).filter(num => u[num] && u[num].agua_cobrar !== false && (ocupadaNoMes(num, curMonth) || !vaziaForaDoLinear(curMonth)));
 }
 
 function distribuirPctIgual(){
@@ -2111,6 +2186,11 @@ function distribuirPctIgual(){
   if(lista.length === 0) return alert('Nenhuma sala marcada para cobrança de água neste mês.');
   // Distribui 100% e joga o resíduo do arredondamento na primeira sala,
   // para a soma fechar exatamente em 100%.
+  if(modoValorAgua() || meses[curMonth].globais.caesbFatura !== undefined){
+    if(!confirm(`Os valores ajustados em R$ serão descartados e a fatura original (R$ ${brl(meses[curMonth].globais.caesbFatura ?? meses[curMonth].globais.caesb)}) volta a ser distribuída igualmente. Continuar?`)) return;
+    descartarValoresAgua();
+    restaurarFaturaOriginalAgua();
+  }
   const base = Math.floor((100 / lista.length) * 100) / 100;
   const u = meses[curMonth].unidades;
   lista.forEach(num => { u[num].agua_pct = base; });
@@ -2121,6 +2201,7 @@ function distribuirPctIgual(){
 function normalizarPctAgua(){
   const lista = salasMarcadasAgua();
   const u = meses[curMonth].unidades;
+  if(modoValorAgua()) return alert('Os valores estão ajustados em reais e já fecham 100% do total. Nada a ajustar.');
   const soma = lista.reduce((t, num) => t + parseNum(u[num].agua_pct), 0);
   if(soma <= 0) return alert('Digite ao menos um percentual antes de ajustar para 100%.');
   if(!confirm(`Os percentuais atuais somam ${brl(soma)}%.\n\nEles serão ajustados proporcionalmente para somar exatamente 100%, mantendo a proporção entre as salas.\n\nConfirma?`)) return;
@@ -2139,20 +2220,35 @@ function normalizarPctAgua(){
 }
 
 function limparPctAgua(){
-  if(!confirm('Apagar os percentuais digitados e voltar à divisão igualitária automática?')) return;
+  const g = meses[curMonth].globais;
+  const orig = g.caesbFatura !== undefined ? g.caesbFatura : g.caesb;
+  if(!confirm(`Apagar os ajustes (percentuais e valores em R$) e voltar à divisão igualitária da fatura de R$ ${brl(orig)}?`)) return;
   const u = meses[curMonth].unidades;
   Object.keys(salas).forEach(num => { if(u[num]) delete u[num].agua_pct; });
+  descartarValoresAgua();
+  restaurarFaturaOriginalAgua();
   salvarDados();
 }
 function salvarLeituraColetiva(val){ meses[curMonth].globais.leituraColetiva = val === '' ? '' : parseNum(val); salvarDados(); }
 function salvarUnit(num, campo, val){
   garantirMes(curMonth);
   if(!meses[curMonth].unidades[num]) return alert(`A sala ${num} não foi encontrada neste mês. Recarregue a página.`);
-  if(campo.includes('cobrar')) meses[curMonth].unidades[num][campo] = val;
+  if(campo.includes('cobrar')){
+    meses[curMonth].unidades[num][campo] = val;
+    // Com valores ajustados em R$, marcar/desmarcar uma sala recalcula o total
+    if(campo === 'agua_cobrar' && modoValorAgua()) meses[curMonth].globais.caesb = somarValoresAgua();
+  }
   else if(campo==='extra_desc') meses[curMonth].unidades[num][campo] = val;
   else if(campo==='agua_leitura') meses[curMonth].unidades[num][campo] = val === '' ? '' : parseNum(val);
   // Campo vazio no percentual = volta ao automático (não vira zero)
   else if(campo==='agua_pct'){
+    if(modoValorAgua()){
+      // Sai do ajuste em R$: converte os valores atuais em percentuais e aplica a edição
+      const { calc } = calcularCompetencia();
+      const u = meses[curMonth].unidades;
+      salasCobrarAgua().forEach(k => { u[k].agua_pct = round2(calc[k] ? calc[k].pctAgua : 0); });
+      descartarValoresAgua();
+    }
     if(String(val).trim() === '') delete meses[curMonth].unidades[num][campo];
     else meses[curMonth].unidades[num][campo] = parseNum(val);
   }
@@ -2371,6 +2467,7 @@ function calcularCompetencia(){
   let salasParaRateioAgua = 0; // contagem de salas marcadas para cobrança de água (usado no modo linear)
   let totPctAgua = 0;          // soma dos percentuais digitados no modo linear
   let usarPctAgua = false;     // true quando ao menos uma sala tem percentual manual
+  let usarValorAgua = false;   // true quando os valores em R$ foram ajustados à mão (modo linear)
   let salasParaRateioCeb = 0;  // contagem de salas ocupadas E marcadas para cobrança de energia
   const taxaCorretagem = mDados.globais.corretagem !== undefined ? mDados.globais.corretagem : 10;
   const modoRateioAgua = mDados.globais.modoRateioAgua || 'consumo';
@@ -2392,7 +2489,9 @@ function calcularCompetencia(){
     const loc = locDoMes(num, curMonth);
     if(isOcup) ocupadas++;
 
-    const aguaChk = u.agua_cobrar !== false;
+    // No rateio LINEAR só participam salas ocupadas no mês (sala vazia não é cobrada,
+    // então a parte dela ficaria sem ninguém pagar). No rateio por consumo nada muda.
+    const aguaChk = u.agua_cobrar !== false && (modoRateioAgua !== 'linear' || isOcup || !vaziaForaDoLinear(curMonth));
     if (aguaChk) {
       salasParaRateioAgua++;
       // Percentual manual do rateio linear. Se nenhuma sala tiver percentual
@@ -2402,6 +2501,7 @@ function calcularCompetencia(){
         usarPctAgua = true;
         totPctAgua += parseNum(p);
       }
+      if (u.agua_valor !== '' && u.agua_valor !== undefined && u.agua_valor !== null) usarValorAgua = true;
     }
 
     const cebChk = u.ceb_cobrar !== false;
@@ -2436,10 +2536,15 @@ function calcularCompetencia(){
 
   Object.keys(calc).forEach(num => {
     const c = calc[num];
-    const aguaChk = c.u.agua_cobrar !== false;
+    const aguaChk = c.u.agua_cobrar !== false && (modoRateioAgua !== 'linear' || c.isOcup || !vaziaForaDoLinear(curMonth));
     const cebChk = c.u.ceb_cobrar !== false;
 
-    if (modoRateioAgua === 'linear') {
+    if (modoRateioAgua === 'linear' && usarValorAgua) {
+      // Valores em R$ ajustados por sala: o total da fatura é a soma deles
+      c.valorAgua = aguaChk ? parseNum(c.u.agua_valor) : 0;
+      c.pctAgua = mDados.globais.caesb > 0 ? (c.valorAgua / mDados.globais.caesb) * 100 : 0;
+      c.pctAuto = true;
+    } else if (modoRateioAgua === 'linear') {
       if (usarPctAgua) {
         // Percentual digitado por sala: valor = % × fatura
         c.pctAgua = aguaChk ? parseNum(c.u.agua_pct) : 0;
@@ -2465,7 +2570,7 @@ function calcularCompetencia(){
     c.valorCorretagem = c.isOcup ? (c.loc * (taxaCorretagem / 100)) : 0;
   });
 
-  return { calc, totConsumo, ocupadas, salasParaRateioAgua, salasParaRateioCeb, modoRateioAgua, perdaConsumo, totPctAgua, usarPctAgua };
+  return { calc, totConsumo, ocupadas, salasParaRateioAgua, salasParaRateioCeb, modoRateioAgua, perdaConsumo, totPctAgua, usarPctAgua, usarValorAgua };
 }
 
 // ============================================================
@@ -2491,7 +2596,7 @@ function renderAll(){
 
   document.getElementById('mlabel').textContent = formatMonth(curMonth);
   const mDados = meses[curMonth];
-  const { calc, totConsumo, ocupadas, salasParaRateioAgua, salasParaRateioCeb, modoRateioAgua, perdaConsumo, totPctAgua, usarPctAgua } = calcularCompetencia();
+  const { calc, totConsumo, ocupadas, salasParaRateioAgua, salasParaRateioCeb, modoRateioAgua, perdaConsumo, totPctAgua, usarPctAgua, usarValorAgua } = calcularCompetencia();
 
   document.getElementById('inpCaesbTotal').value = brl(mDados.globais.caesb);
   document.getElementById('inpCebTotal').value = brl(mDados.globais.ceb);
@@ -2508,12 +2613,21 @@ function renderAll(){
   if (modoRateioAgua === 'linear') {
     boxColetiva.style.display = 'none';
     boxPct.style.display = 'flex';
-    hintModo.innerText = `Modo Linear: cada sala recebe um percentual da fatura (R$ ${brl(mDados.globais.caesb)}). Digite os percentuais na coluna "% Rateio" abaixo — eles precisam somar 100%.`;
+    hintModo.innerText = `Modo Linear: a fatura é dividida igualmente entre as salas marcadas. Para personalizar, ajuste o percentual ("% Rateio") ou o valor em reais ("Rateio R$") de qualquer sala. Ajustando em reais, o total da fatura passa a ser a soma das salas.`;
 
     const avisoPct = document.getElementById('avisoPctAgua');
     const fatura = mDados.globais.caesb;
 
-    if (!usarPctAgua) {
+    if (usarValorAgua) {
+      const orig = mDados.globais.caesbFatura;
+      const dif = (orig !== undefined) ? fatura - orig : 0;
+      avisoPct.className = 'pct-aviso ok';
+      avisoPct.innerHTML = `✏️ <b>Valores ajustados por sala.</b> Total rateado: <b>R$ ${brl(fatura)}</b>, que passou a ser o total da fatura nesta competência.` +
+        (orig !== undefined && Math.abs(dif) >= 0.005
+          ? ` Fatura original da CAESB: <b>R$ ${brl(orig)}</b> (diferença de <b>${dif > 0 ? '+' : '−'} R$ ${brl(Math.abs(dif))}</b>).`
+          : '') +
+        ` Para desfazer os ajustes, use <b>↺ Voltar à divisão igualitária</b>.`;
+    } else if (!usarPctAgua) {
       avisoPct.className = 'pct-aviso auto';
       avisoPct.innerHTML = `⚖️ <b>Divisão igualitária automática</b> — ${salasParaRateioAgua} sala(s) marcada(s), ` +
         `${brl(salasParaRateioAgua > 0 ? 100/salasParaRateioAgua : 0)}% cada (R$ ${brl(salasParaRateioAgua > 0 ? fatura/salasParaRateioAgua : 0)}). ` +
@@ -2608,9 +2722,12 @@ function renderAll(){
     hIptu += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge}</td><td class="num">${brl(s.iptu)}</td><td class="num">${brl(s.iptu/12)}</td><td class="center"><input type="checkbox" ${iptuChk?'checked':''} onchange="salvarUnit('${num}', 'iptu_cobrar', this.checked)" ${disableIfNotOcup}></td></tr>`;
 
     const cAgua = calc[num] || {};
-    const pctCell = `<input type="text" class="editable num pct-input ${cAgua.pctAuto ? 'auto' : ''}" value="${cAgua.pctAuto ? brl(cAgua.pctAgua) : brl(parseNum(u.agua_pct))}" title="${cAgua.pctAuto ? 'Calculado automaticamente (divisão igualitária). Digite um valor para personalizar.' : 'Percentual definido manualmente'}" onchange="salvarUnit('${num}', 'agua_pct', this.value)" ${aguaChk ? '' : 'disabled'}>`;
+    const aguaAtiva = aguaChk && (modoRateioAgua !== 'linear' || isOcup || !vaziaForaDoLinear(curMonth)); // sala vazia fora do rateio linear
+    const pctCell = `<input type="text" class="editable num pct-input ${cAgua.pctAuto ? 'auto' : ''}" value="${cAgua.pctAuto ? brl(cAgua.pctAgua) : brl(parseNum(u.agua_pct))}" title="${usarValorAgua ? 'Calculado a partir do valor em R$. Digitar um percentual aqui volta ao rateio por percentual.' : (cAgua.pctAuto ? 'Calculado automaticamente (divisão igualitária). Digite um valor para personalizar.' : 'Percentual definido manualmente')}" onchange="salvarUnit('${num}', 'agua_pct', this.value)" ${aguaAtiva ? '' : 'disabled'}>`;
 
-    hAgua += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge}</td><td class="num">${lAnt}</td><td class="num"><input type="number" class="editable num" value="${u.agua_leitura!==undefined?u.agua_leitura:''}" onchange="salvarUnit('${num}', 'agua_leitura', this.value)" ${disableIfNotOcup}></td><td class="num"><b>${consumo}</b></td><td class="num col-pct">${pctCell}</td><td class="num">R$ ${brl(aguaChk ? valorAgua : 0)}</td><td class="center"><input type="checkbox" ${aguaChk?'checked':''} onchange="salvarUnit('${num}', 'agua_cobrar', this.checked)" ${disableIfNotOcup}></td></tr>`;
+    hAgua += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge}</td><td class="num">${lAnt}</td><td class="num"><input type="number" class="editable num" value="${u.agua_leitura!==undefined?u.agua_leitura:''}" onchange="salvarUnit('${num}', 'agua_leitura', this.value)" ${disableIfNotOcup}></td><td class="num"><b>${consumo}</b></td><td class="num col-pct">${pctCell}</td><td class="num">${modoRateioAgua === 'linear'
+      ? `<span style="white-space:nowrap">R$ <input type="text" class="editable num" style="width:95px;${usarValorAgua ? 'font-weight:700;' : ''}" value="${brl(aguaAtiva ? valorAgua : 0)}" title="Ajuste o valor desta sala. O total da fatura passa a ser a soma das salas." onchange="salvarValorAgua('${num}', this.value)" ${aguaAtiva ? '' : 'disabled'}></span>`
+      : `R$ ${brl(aguaAtiva ? valorAgua : 0)}`}</td><td class="center"><input type="checkbox" ${aguaChk?'checked':''} onchange="salvarUnit('${num}', 'agua_cobrar', this.checked)" ${disableIfNotOcup}></td></tr>`;
 
     let cebBase = isOcup && salasParaRateioCeb > 0 ? mDados.globais.ceb / salasParaRateioCeb : 0;
     hCeb += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge}</td><td>${tag}</td><td class="num">R$ ${brl(cebChk ? cebBase : 0)}</td><td class="center"><input type="checkbox" ${cebChk?'checked':''} onchange="salvarUnit('${num}', 'ceb_cobrar', this.checked)" ${disableIfNotOcup}></td></tr>`;
@@ -2672,7 +2789,7 @@ function renderAll(){
   document.querySelector('#tblResumo tbody').innerHTML = hRes;
 
   const modoLabel = modoRateioAgua === 'linear' ? 'LINEAR' : 'POR CONSUMO';
-  document.querySelector('#tblAgua tfoot').innerHTML = `<tr class="total"><td colspan="4">TOTAIS DA COMPETÊNCIA (Modo: ${modoLabel})</td><td class="num">${totConsumo}</td><td class="num col-pct">${brl(modoRateioAgua === 'linear' && !usarPctAgua ? (salasParaRateioAgua > 0 ? 100 : 0) : totPctAgua)}%</td><td class="num">R$ ${brl(mDados.globais.caesb)}</td><td></td></tr>`;
+  document.querySelector('#tblAgua tfoot').innerHTML = `<tr class="total"><td colspan="4">TOTAIS DA COMPETÊNCIA (Modo: ${modoLabel})</td><td class="num">${totConsumo}</td><td class="num col-pct">${brl(modoRateioAgua === 'linear' && (usarValorAgua || !usarPctAgua) ? (salasParaRateioAgua > 0 && mDados.globais.caesb > 0 ? 100 : 0) : totPctAgua)}%</td><td class="num">R$ ${brl(mDados.globais.caesb)}</td><td></td></tr>`;
 
   // A coluna de percentual só faz sentido no modo linear
   document.querySelectorAll('#tblAgua .col-pct').forEach(el => {
