@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Controle de Locações — Integrado ao Drive (V7.4)</title>
+<title>Controle de Locações — Integrado ao Drive (V7.5)</title>
 <style>
   :root{
     --ink: #0f172a;
@@ -278,7 +278,7 @@
 
 <header>
   <div>
-    <h1>Locações <span id="versaoApp">V7.4</span></h1>
+    <h1>Locações <span id="versaoApp">V7.5</span></h1>
   </div>
   <div class="month-nav">
     <button class="btn sm ghost" onclick="mudarMes(-1)">‹</button>
@@ -897,7 +897,7 @@ function atualizarAlertConfig(){
 // ESTADO
 // ============================================================
 // Versão exibida no app e nos relatórios. Altere aqui a cada nova entrega.
-const VERSAO_APP = 'V7.4';
+const VERSAO_APP = 'V7.5';
 const VERSAO_DATA = '01/12/2026';
 (function(){
   const el = document.getElementById('versaoApp');
@@ -1060,13 +1060,18 @@ function fazerBackup(){
 
 function exportarExcel(){
   const { calc } = calcularCompetencia();
-  let csv = "Sala;Inquilino;Locacao;IPTU;Agua;Energia;Extras;Total;Status_Pagamento;Corretagem\n";
+  // Concessionárias = água (CAESB) + energia (CEB), cada uma arredondada como aparece na tela
+  let csv = "Sala;Inquilino;Locação;IPTU;Leitura Atual Hidrômetro;Concessionárias;Extras;Total;Status Pagamento;Corretagem\n";
 
   Object.keys(calc).sort((a,b)=>a.localeCompare(b, undefined, {numeric:true})).forEach(num => {
     const c = calc[num];
     if (c.isOcup) {
       const statPagamento = c.u.pago ? "Pago" : "Pendente";
-      csv += `"${num}";"${c.nomeMes}";"${brl(c.loc)}";"${brl(c.valorIptu)}";"${brl(c.valorAgua)}";"${brl(c.valorCeb)}";"${brl(parseNum(c.u.extra_valor))}";"${brl(c.total)}";"${statPagamento}";"${brl(c.valorCorretagem)}"\n`;
+      const leitura = (c.u.agua_leitura !== '' && c.u.agua_leitura !== undefined && c.u.agua_leitura !== null)
+        ? String(c.u.agua_leitura).replace('.', ',') : '';
+      const concessionarias = round2(c.valorAgua) + round2(c.valorCeb);
+      const extra = c.u.extra_cobrar !== false ? parseNum(c.u.extra_valor) : 0; // igual ao que entra no total
+      csv += `"${num}";"${c.nomeMes}";"${brl(c.loc)}";"${brl(c.valorIptu)}";"${leitura}";"${brl(concessionarias)}";"${brl(extra)}";"${brl(c.total)}";"${statPagamento}";"${brl(c.valorCorretagem)}"\n`;
     }
   });
 
