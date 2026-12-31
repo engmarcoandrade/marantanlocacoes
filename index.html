@@ -13,11 +13,11 @@
 
     --brand: #1e3a8a;
     --brand2: #2563eb;
-    --accent: #f59e0b;
+    --accent: #93c5fd;
 
     --muted: #64748b;
     --danger: #e11d48;
-    --ok: #16a34a;
+    --ok: #1d4ed8;
 
     --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
 
@@ -33,7 +33,7 @@
 
     --brand: #3b82f6;
     --brand2: #60a5fa;
-    --accent: #fbbf24;
+    --accent: #cbd5e1;
     --muted: #94a3b8;
 
     --shadow: 0 10px 15px -3px rgba(0,0,0,0.5);
@@ -72,18 +72,18 @@
 
   #alertReajuste {
     display: none;
-    background: #f59e0b;
+    background: #475569;
     color: #fff;
     padding: 12px 20px;
     border-radius: 8px;
     margin-bottom: 20px;
     font-weight: bold;
     font-size: 14.5px;
-    box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);
-    border-left: 5px solid #b45309;
+    box-shadow: 0 4px 10px rgba(148, 163, 184, 0.3);
+    border-left: 5px solid #0f172a;
     animation: fade .3s ease;
   }
-  [data-theme="dark"] #alertReajuste { background: #d97706; border-color: #92400e; }
+  [data-theme="dark"] #alertReajuste { background: #334155; border-color: #0f172a; }
 
   #alertConfig {
     display:none;
@@ -119,14 +119,14 @@
   tr.hidden-by-search{display:none;}
 
   tr.needs-reajuste td {
-    background-color: #fef3c7;
-    color: #92400e;
-    border-bottom: 1px solid #fde68a;
+    background-color: #e2e8f0;
+    color: #0f172a;
+    border-bottom: 1px solid #94a3b8;
   }
   [data-theme="dark"] tr.needs-reajuste td {
-    background-color: rgba(245, 158, 11, 0.12);
-    color: #fcd34d;
-    border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+    background-color: rgba(148, 163, 184, 0.12);
+    color: #f1f5f9;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.3);
   }
   tr.reajuste-proximo td {
     background-color: #dbeafe;
@@ -193,9 +193,9 @@
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 
   #statusNuvem { font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.85); margin-left: 10px; background: rgba(0,0,0,0.2); padding: 4px 10px; border-radius: 20px;}
-  #statusNuvem.unsaved { background: rgba(245,158,11,0.35); }
+  #statusNuvem.unsaved { background: rgba(148,163,184,0.35); }
   #statusNuvem.err { background: rgba(225,29,72,0.4); }
-  #statusNuvem.ok { background: rgba(22,163,74,0.35); }
+  #statusNuvem.ok { background: rgba(37,99,235,0.35); }
 
   .cfg-status-line{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;}
   .cfg-dot{width:9px;height:9px;border-radius:50%;background:var(--muted);display:inline-block;}
@@ -227,21 +227,21 @@
   /* ===== Rateio percentual da água ===== */
   #boxPctAgua{margin:0 0 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .pct-aviso{border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;width:100%;line-height:1.5;}
-  .pct-aviso.ok{background:#ecfdf5;border:1px solid var(--ok);color:#065f46;}
-  .pct-aviso.err{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;}
+  .pct-aviso.ok{background:#e8f0fe;border:1px solid var(--ok);color:#0f172a;}
+  .pct-aviso.err{background:#eef2f7;border:1px solid #64748b;color:#0f172a;}
   .pct-aviso.auto{background:var(--paper);border:1px solid var(--line);color:var(--muted);font-weight:500;}
-  [data-theme="dark"] .pct-aviso.ok{background:#052e22;color:#6ee7b7;}
-  [data-theme="dark"] .pct-aviso.err{background:#3b2410;color:#fdba74;}
+  [data-theme="dark"] .pct-aviso.ok{background:#16294a;color:#dbeafe;}
+  [data-theme="dark"] .pct-aviso.err{background:#1f2937;color:#e2e8f0;}
   input.pct-input{width:80px;}
   input.pct-input.auto{color:var(--muted);font-style:italic;}
   .badge-hist{font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:10px;background:var(--muted);color:#fff;margin-left:5px;white-space:nowrap;}
-  .ctr-alerta{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:8px;padding:10px 12px;font-size:12.5px;margin-bottom:12px;line-height:1.5;}
+  .ctr-alerta{background:#eef2f7;border:1px solid #64748b;color:#0f172a;border-radius:8px;padding:10px 12px;font-size:12.5px;margin-bottom:12px;line-height:1.5;}
 
   /* ===== Aviso de inconsistências entre cadastro e contratos ===== */
-  #alertConsistencia{background:#fff7ed;border:2px solid #ea580c;border-radius:8px;padding:12px 16px;margin:0 0 20px;font-size:13.5px;line-height:1.6;color:var(--ink);}
+  #alertConsistencia{background:#eef2f7;border:2px solid #334155;border-radius:8px;padding:12px 16px;margin:0 0 20px;font-size:13.5px;line-height:1.6;color:var(--ink);}
   #alertConsistencia ul{margin:6px 0 0;padding-left:20px;}
   #alertConsistencia li{margin-bottom:4px;}
-  [data-theme="dark"] #alertConsistencia{background:#3b2410;border-color:#ea580c;}
+  [data-theme="dark"] #alertConsistencia{background:#1f2937;border-color:#334155;}
 
   /* ===== Legibilidade (tema claro): todo texto em preto =====
      Cores ficam só em bordas e fundos, como sinal extra; o texto não
@@ -266,58 +266,142 @@
   html:not([data-theme="dark"]) [style*="color:var(--muted)"] { color:#000 !important; }
   /* Botões e abas sobre a barra azul do topo continuam brancos */
   html:not([data-theme="dark"]) header .btn.ghost:not(.primary){ color:#fff !important; }
-  html:not([data-theme="dark"]) #alertReajuste{ background:#fef3c7; border-left-color:#b45309; box-shadow:none; border:1px solid #f59e0b; border-left:6px solid #b45309; }
+  html:not([data-theme="dark"]) #alertReajuste{ background:#e2e8f0; border-left-color:#0f172a; box-shadow:none; border:1px solid #475569; border-left:6px solid #0f172a; }
   html:not([data-theme="dark"]) #alertReajuste.aviso-proximo{ background:#dbeafe; border:1px solid #60a5fa; border-left:6px solid #1d4ed8; }
   .tab{ opacity:.85; }
   /* Cores de alerta preservadas nas bordas dos botões, com borda mais grossa */
   html:not([data-theme="dark"]) .btn.sm[style*="border-color"]{ border-width:2px; font-weight:600; }
-  [data-theme="dark"] .ctr-alerta{background:#3b2410;border-color:#9a3412;color:#fdba74;}
+  [data-theme="dark"] .ctr-alerta{background:#1f2937;border-color:#64748b;color:#e2e8f0;}
+
+  /* ===== V8: senha, saída, preferências e visuais ===== */
+  [hidden]{display:none !important;}
+  header{padding:8px 16px;gap:8px;}
+  header h1 small{font-size:12px;font-weight:400;opacity:.85;}
+  .tabs{padding:0 12px;}
+  .tab{background:none;border:0;border-bottom:3px solid transparent;font-family:inherit;padding:9px 13px;color:#fff;}
+  .tab.active{color:#fff;border-bottom-color:#fff;}
+  main{padding:14px 16px 60px;}
+  .card{padding:16px;margin-bottom:14px;}
+  :focus-visible{outline:3px solid var(--brand2);outline-offset:2px;}
+  .linha,.filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0;}
+  .filtros{margin:0;}
+  .search-bar{flex-wrap:wrap;margin-bottom:12px;}
+  .search-bar input{min-width:200px;}
+  .btn[aria-pressed="true"]{border:2px solid var(--brand2);font-weight:700;}
+  header .btn[aria-pressed="true"]{background:#fff;color:#0f172a !important;}
+  #panel-config input:not([type=checkbox]),#login input{padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font:inherit;}
+  #cfgScript{width:100%;font-family:var(--mono);font-size:12px;background:var(--paper);color:var(--ink);border:1px solid var(--line);}
+  #login,#cortina{position:fixed;inset:0;z-index:100;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;}
+  #cortina{z-index:200;background:#fff;}
+  #login form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;width:100%;max-width:360px;display:grid;gap:12px;text-align:center;}
+  #login h2,#login p{margin:0;}
+  #escurecer{position:fixed;inset:0;z-index:190;background:#000;opacity:0;pointer-events:none;}
+  .escuro{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-weight:600;}
+  .escuro input{flex:1;min-width:80px;height:28px;accent-color:var(--brand2);}
+  .escuro output{min-width:44px;text-align:right;}
+  #avisoGravacao{position:sticky;top:0;z-index:20;background:#0f172a;color:#fff;border-bottom:4px double #fff;padding:12px 16px;text-align:center;font-weight:700;}
+  .quadros{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px;}
+  .quadro{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--paper);display:grid;gap:2px;}
+  .quadro b{font-size:20px;} .quadro span,.quadro small{color:var(--muted);}
+  tr.needs-reajuste td:first-child{border-left:5px solid var(--ink);}
+  tr.reajuste-proximo td:first-child{border-left:5px dashed var(--brand2);}
+  /* Esmaecer */
+  html.privado .card:not(.revelado) :is(tbody,tfoot,#iniDados,.global-input,.dropzone img,#cebInfo,#avisoPctAgua),
+  html.privado #alertConsistencia ul{filter:blur(7px);opacity:.7;user-select:none;}
+  @media (hover:hover){html.privado .card:hover :is(tbody,tfoot,#iniDados,.global-input,.dropzone img,#cebInfo,#avisoPctAgua),html.privado #alertConsistencia:hover ul{filter:none;opacity:1;}}
+  /* Visuais */
+  html[data-estilo="planilha"]:not([data-theme="dark"]){--paper:#f3f3f3;--line:#c8c8c8;--brand:#1f3a5f;--brand2:#1f5fbf;}
+  html[data-estilo="windows"]:not([data-theme="dark"]){--paper:#f3f3f3;--line:#d6d6d6;--brand:#005fb8;--brand2:#005fb8;}
+  html[data-estilo="grafite"]:not([data-theme="dark"]){--paper:#e9ecf0;--line:#d3d8df;--brand:#232a33;--brand2:#3366cc;}
+  html[data-theme="dark"]{--brand:#93c5fd;--brand2:#60a5fa;}
+  html[data-theme="dark"] :is(header,.tabs,.dlg-head){background:#172554;}
+  html[data-theme="dark"] .btn.primary{background:#2563eb;border-color:#2563eb;}
+  html[data-estilo="planilha"] body{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;}
+  html[data-estilo="planilha"] :is(.card,.btn,.editable,.quadro,input,select){border-radius:0;box-shadow:none;}
+  html[data-estilo="planilha"] :is(th,td){border:1px solid var(--line);padding:4px 8px;}
+  html[data-estilo="windows"] body{font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;}
+  html[data-estilo="windows"] .card{border-radius:8px;box-shadow:none;}
+  html[data-estilo="grafite"] .card{border-radius:6px;border-top:3px solid var(--brand);}
+  @media (max-width:720px){
+    input:not([type=checkbox]):not([type=range]),select,textarea,.editable{font-size:16px !important;}
+    .btn,.btn.sm{min-height:40px;} header .btn.sm{min-width:40px;}
+    main{padding:10px 8px 60px;} .card{padding:12px;} .spacer{display:none;}
+    .global-input{display:block;} .grid2{grid-template-columns:1fr;} .grid2 .fld{grid-column:1 !important;}
+  }
+  .barra{height:16px;border:2px solid var(--brand2);border-radius:3px;min-width:4px;overflow:hidden;}
+  .barra i{display:block;height:100%;background:var(--brand2);}
+  .barra.sem{border-style:dashed;border-color:var(--muted);}
 </style>
 </head>
 <body>
 
+<div id="cortina" hidden></div>
+<div id="escurecer" aria-hidden="true"></div>
+<div id="login">
+  <form onsubmit="entrar(event)">
+    <h2>Locações</h2>
+    <input type="password" id="senha" placeholder="Senha" aria-label="Senha" autocomplete="current-password">
+    <button class="btn primary" id="btnEntrar">Entrar</button>
+    <p id="loginMsg" role="alert"></p>
+  </form>
+  <form id="loginUrl" onsubmit="trocarUrl(event)" hidden>
+    <input type="url" class="campoUrl" aria-label="URL do Google Apps Script">
+    <button class="btn">Conectar a esta URL</button>
+  </form>
+</div>
+
 <header>
-  <div>
-    <h1>Locações <span id="versaoApp">V7.5</span></h1>
-  </div>
+  <h1>Locações <small id="versaoApp">V8</small></h1>
   <div class="month-nav">
-    <button class="btn sm ghost" onclick="mudarMes(-1)">‹</button>
+    <button class="btn sm ghost" onclick="mudarMes(-1)" aria-label="Mês anterior">‹</button>
     <span class="mlabel" id="mlabel">--/----</span>
-    <button class="btn sm ghost" onclick="mudarMes(1)">›</button>
+    <button class="btn sm ghost" onclick="mudarMes(1)" aria-label="Próximo mês">›</button>
   </div>
-  <div class="spacer"></div>
   <span id="statusNuvem">Carregando...</span>
-  <button class="btn sm ghost" onclick="openConfig()" title="Configurar conexão com a Planilha">⚙️ Conexão</button>
+  <div class="spacer"></div>
+  <button class="btn sm ghost" id="fMenos" onclick="mudarLetra(-1)" title="Diminuir a letra (atalho −)">A−</button>
+  <button class="btn sm ghost" id="fMais" onclick="mudarLetra(1)" title="Aumentar a letra (atalho +)">A+</button>
+  <button class="btn sm ghost" onclick="sincronizar()" title="Sincronizar">🔄</button>
+  <button class="btn sm ghost" onclick="proximoEstilo()" title="Trocar o visual">🎨</button>
+  <button class="btn sm ghost" onclick="toggleTheme()" title="Dia / noite">🌓</button>
+  <button class="btn sm ghost" id="btnPriv" onclick="mudarCfg({privado:!cfg.privado})" title="Esmaecer os dados (atalho P)" aria-pressed="false">👁</button>
   <button class="btn sm ghost" onclick="exportarExcel()">📊 Excel</button>
-  <button class="btn sm ghost" onclick="fazerBackup()">💾 Backup Local</button>
-  <button class="btn sm ghost" onclick="document.getElementById('fileRestore').click()">📂 Restaurar</button>
-  <input type="file" id="fileRestore" style="display:none" accept=".json" onchange="restaurarBackup(event)">
-  <button class="btn sm ghost" onclick="toggleTheme()" title="Modo Escuro">🌙</button>
+  <button class="btn sm ghost" onclick="fazerBackup()">💾 Backup</button>
+  <button class="btn sm ghost" onclick="sair()" title="Saída de segurança (ESC duas vezes)">Sair</button>
 </header>
 
 <div class="tabs">
-  <div class="tab t-cad active" onclick="showTab('cad',this)">Cadastro de Salas</div>
-  <div class="tab" onclick="showTab('iptu',this)">IPTU</div>
-  <div class="tab" onclick="showTab('agua',this)">Água (CAESB)</div>
-  <div class="tab" onclick="showTab('energia',this)">Energia (CEB)</div>
-  <div class="tab" onclick="showTab('extra',this)">Extras</div>
-  <div class="tab" onclick="showTab('corretagem',this)">Corretagem</div>
-  <div class="tab" onclick="showTab('resumo',this)">Resumo Mensal</div>
+  <button class="tab active" data-id="inicio" onclick="showTab('inicio')">Início</button>
+  <button class="tab" data-id="cad" onclick="showTab('cad')">Cadastro de Salas</button>
+  <button class="tab" data-id="iptu" onclick="showTab('iptu')">IPTU</button>
+  <button class="tab" data-id="agua" onclick="showTab('agua')">Água (CAESB)</button>
+  <button class="tab" data-id="energia" onclick="showTab('energia')">Energia (CEB)</button>
+  <button class="tab" data-id="extra" onclick="showTab('extra')">Extras</button>
+  <button class="tab" data-id="corretagem" onclick="showTab('corretagem')">Corretagem</button>
+  <button class="tab" data-id="resumo" onclick="showTab('resumo')">Resumo Mensal</button>
+  <button class="tab" data-id="config" onclick="showTab('config')">⚙ Config.</button>
 </div>
+<div id="avisoGravacao" role="alert" hidden><span id="avisoTexto"></span> <span id="avisoBotoes"></span></div>
 
 <main>
-  <div id="alertConfig">
-    ⚠️ Nenhuma planilha conectada ainda. <button class="linklike" onclick="openConfig()">Clique aqui para colar a URL do seu Apps Script</button> e começar a sincronizar.
-  </div>
   <div id="alertReajuste"></div>
   <div id="alertConsistencia" style="display:none;"></div>
 
   <div class="search-bar">
     <input type="text" id="searchBox" placeholder="🔎 Buscar por nº da sala ou nome do inquilino..." oninput="aplicarFiltro()">
     <span class="count" id="searchCount"></span>
+    <div class="filtros" id="filtrosSit"></div>
   </div>
 
-  <section class="panel active" id="panel-cad">
+  <section class="panel active" id="panel-inicio">
+    <div class="escuro"><label for="faixaEscuro">🌑 Escurecer a tela</label><input type="range" id="faixaEscuro" min="0" max="100" value="0" oninput="escurecer(this.value)" onchange="mudarCfg({escuro:Number(this.value)})"><output id="numEscuro" for="faixaEscuro">0%</output></div>
+    <div class="card"><h2>Resumo de <span id="iniMes"></span></h2><div id="iniDados" class="quadros"></div></div>
+    <div class="card"><h2>Em aberto de meses anteriores</h2><div id="tblAbertos" style="overflow-x:auto;"></div></div>
+    <div class="card"><h2>Ano de <span id="iniAno"></span></h2><div id="tblAno" style="overflow-x:auto;"></div></div>
+  </section>
+
+
+  <section class="panel" id="panel-cad">
     <div class="card">
       <h2>Cadastro Fixo das Salas</h2>
       <button class="btn primary" onclick="openSala()">+ Nova Sala</button>
@@ -487,6 +571,34 @@
     </div>
   </section>
 
+  <section class="panel" id="panel-config">
+    <div class="card"><h2>Aparência</h2>
+      <div class="linha" id="estilos"></div>
+      <div class="linha">Letra: <b id="fAtual"></b> <button class="btn sm" onclick="mudarCfg({fonte:100})">Voltar ao normal</button></div></div>
+    <div class="card"><h2>Abas que aparecem</h2><div class="linha" id="cAbas"></div></div>
+    <div class="card"><h2>Senha</h2>
+      <p class="hint">A senha é conferida na planilha. Se esquecer, veja ou troque a propriedade SENHA no Apps Script.</p>
+      <form class="linha" onsubmit="trocarSenha(event)">
+        <input type="password" id="sAtual" placeholder="Senha atual" aria-label="Senha atual" autocomplete="current-password">
+        <input type="password" id="sNova" placeholder="Nova senha (mín. 8)" aria-label="Nova senha" autocomplete="new-password">
+        <input type="password" id="sNova2" placeholder="Repita a nova senha" aria-label="Repita a nova senha" autocomplete="new-password">
+        <button class="btn">Trocar senha</button></form></div>
+    <div class="card"><h2>Backup</h2>
+      <p class="hint">Além deste backup, a planilha guarda uma cópia oculta por dia de uso (as 15 mais recentes).</p>
+      <div class="linha"><button class="btn" onclick="fazerBackup()">💾 Baixar backup</button>
+        <button class="btn" onclick="el('fileRestore').click()">📂 Restaurar backup</button>
+        <input type="file" id="fileRestore" style="display:none" accept=".json" onchange="restaurarBackup(event)"></div></div>
+    <div class="card"><h2>Planilha do Google</h2>
+      <form class="linha" onsubmit="trocarUrl(event)"><input type="url" class="campoUrl" style="flex:1;min-width:220px" aria-label="URL do Google Apps Script">
+        <button class="btn">Conectar</button></form>
+      <p class="hint">Trocar a URL vale até fechar a página. Para ficar definitivo, baixe o app com a URL e suba no GitHub.</p>
+      <div class="linha"><button class="btn" onclick="baixarAppComUrl()">Baixar app com esta URL</button>
+        <button class="btn" onclick="testarConexao()">🔌 Testar conexão</button> <span id="cfgStatusText" role="status"></span></div>
+      <h2 style="margin-top:16px;">Código do Apps Script (Code.gs)</h2>
+      <textarea id="cfgScript" rows="8" readonly aria-label="Código do Apps Script"></textarea>
+      <button class="btn sm" onclick="copiarScript()">📋 Copiar código</button></div>
+  </section>
+
 </main>
 
 <dialog id="dlgSala">
@@ -562,35 +674,6 @@
   </div>
 </dialog>
 
-<dialog id="dlgConfig">
-  <div class="dlg-head">Conexão com a Planilha (Google Apps Script)</div>
-  <div class="dlg-body">
-    <p class="hint" style="margin-top:0;">
-      Copie o script abaixo e cole no Apps Script da sua planilha (Extensões &gt; Apps Script), substituindo o conteúdo do arquivo Code.gs. Implante como App da Web ("Qualquer pessoa" tem acesso) e copie a URL gerada.<br><br>
-      <b>Para trocar a URL da planilha:</b> edite o arquivo HTML, localize a linha <code style="background:var(--paper);padding:2px 5px;border-radius:3px;">const API_URL = '...'</code> no início do bloco &lt;script&gt;, substitua pela nova URL, salve e suba para o GitHub.
-    </p>
-
-    <div class="fld" style="width:100%;margin-bottom:16px;">
-      <label>Script para colar no Apps Script (Code.gs)</label>
-      <textarea id="cfgScript" class="mono" rows="10" readonly style="width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font-size:11.5px;resize:vertical;"></textarea>
-      <button class="btn sm" style="align-self:flex-start;margin-top:6px;" onclick="copiarScript()">📋 Copiar Script</button>
-    </div>
-
-    <div class="fld" style="width:100%;">
-      <label>URL do Apps Script (/exec) — definida no arquivo HTML</label>
-      <input id="cfgApiUrl" class="mono" style="width:100%;background:var(--paper);color:var(--muted);" readonly>
-    </div>
-    <div class="cfg-status-line" id="cfgStatusLine" style="display:none;">
-      <span class="cfg-dot" id="cfgDot"></span>
-      <span id="cfgStatusText"></span>
-    </div>
-  </div>
-  <div class="dlg-foot">
-    <button class="btn" onclick="dlgConfig.close()">Fechar</button>
-    <button class="btn" onclick="testarConexao()">🔌 Testar Conexão</button>
-  </div>
-</dialog>
-
 <script>
 // ============================================================
 // UTILITÁRIOS
@@ -606,59 +689,237 @@ function formatMonth(m){ if(!m) return '--/----'; const[y,mo]=m.split('-'); retu
 // ============================================================
 // SCRIPT DO APPS SCRIPT (embutido aqui para o usuário copiar e colar no Sheets)
 // ============================================================
-const APPS_SCRIPT_CODE = `const NOME_ABA = 'Dados';
-const CHAVE_LINHA = 'locacoes_v6';
+const APPS_SCRIPT_CODE = `// Locações V8 — Code.gs
+// Cole este arquivo inteiro no Apps Script, no lugar do anterior.
+// A senha NÃO fica aqui: fica em Configurações do projeto > Propriedades do script,
+// com o nome SENHA (mínimo de 8 caracteres).
+
+const VERSAO_API = 8;
+const ABA = 'Registros';
+const ABA_ANTIGA = 'Dados';            // formato da V7: só é lida, nunca alterada
+const CHAVE_ANTIGA = 'locacoes_v6';
 const PASTA_CONTRATOS = 'Contratos - Locacoes V6';
+const COLS = ['tipo', 'mes', 'sala', 'inquilino', 'valor', 'situacao', 'JSON'];
+const PREFIXO_COPIA = 'Copia ';
+const MAX_COPIAS = 15;
+const MAX_CELULA = 49000;
+const MAX_FALHAS = 30;
 
 
-function doGet(e) {
-  try {
-    const dados = lerDados();
-    return ContentService
-      .createTextOutput(JSON.stringify(dados))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (erro) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ erro: String(erro) }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
+// Sem senha, só diz que está no ar. O campo "erro" é mostrado pelo app antigo (V7).
+function doGet() {
+  return responder({ api: VERSAO_API, erro: 'Esta planilha exige a versão 8 do app. Atualize a página.' });
 }
 
 
 function doPost(e) {
   try {
-    const corpo = JSON.parse(e.postData.contents);
+    const p = JSON.parse(e.postData.contents);
+    const recusa = conferirSenha(p.senha);
+    if (recusa) return responder(recusa);
 
-    // Roteamento por acao. Sem acao = salvamento normal dos dados
-    // (mantem compatibilidade com as versoes anteriores do app).
-    if (corpo.acao === 'uploadContrato') {
-      return responder(uploadContrato(corpo));
+    switch (p.acao) {
+      case 'ler':             return responder(comTrava(acaoLer));
+      case 'rev':             return responder({ ok: true, rev: lerMeta().rev });
+      case 'salvar':          return responder(comTrava(function () { return acaoSalvar(p); }));
+      case 'trocarSenha':     return responder(trocarSenha(p.nova));
+      case 'uploadContrato':  return responder(uploadContrato(p));
+      case 'excluirContrato': return responder(excluirContrato(p));
+      case 'igpm':            return responder(buscarIgpm());
+      default:                return responder({ ok: false, erro: 'Ação desconhecida.' });
     }
-    if (corpo.acao === 'excluirContrato') {
-      return responder(excluirContrato(corpo));
-    }
-    if (corpo.acao === 'igpm') {
-      return responder(buscarIgpm());
-    }
-
-    salvarDados(corpo);
-    return responder({ ok: true });
-
   } catch (erro) {
-    return responder({ ok: false, erro: String(erro) });
+    return responder({ ok: false, erro: String(erro.message || erro) });
   }
 }
 
 
 function responder(obj) {
-  return ContentService
-    .createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
 
-// ===== IGP-M (Banco Central, serie 189) =====
-// Usado quando o navegador nao consegue consultar a API do BC diretamente.
+function comTrava(fn) {
+  const trava = LockService.getScriptLock();
+  trava.waitLock(10000);
+  try { return fn(); } finally { trava.releaseLock(); }
+}
+
+
+// ===== SENHA =====
+
+function conferirSenha(senha) {
+  const certa = String(PropertiesService.getScriptProperties().getProperty('SENHA') || '').trim();
+  if (certa.length < 8) {
+    return { ok: false, codigo: 'semSenha', erro: 'Cadastre a propriedade SENHA (mínimo de 8 caracteres) em Configurações do projeto > Propriedades do script.' };
+  }
+  const cache = CacheService.getScriptCache();
+  const falhas = Number(cache.get('falhas')) || 0;
+  if (falhas >= MAX_FALHAS) {
+    return { ok: false, codigo: 'bloqueado', erro: 'Muitas tentativas com senha errada. Aguarde 10 minutos.' };
+  }
+  if (String(senha || '') !== certa) {
+    cache.put('falhas', String(falhas + 1), 600);
+    Utilities.sleep(700);
+    return { ok: false, codigo: 'senha', erro: 'Senha incorreta.' };
+  }
+  return null;
+}
+
+
+function trocarSenha(nova) {
+  nova = String(nova || '').trim();
+  if (nova.length < 8) return { ok: false, erro: 'A nova senha precisa ter pelo menos 8 caracteres.' };
+  PropertiesService.getScriptProperties().setProperty('SENHA', nova);
+  return { ok: true };
+}
+
+
+// ===== LEITURA =====
+
+function lerMeta() {
+  const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ABA);
+  if (!s || s.getLastRow() < 2) return { rev: 0, linhas: 0, ultimoId: '' };
+  const meta = JSON.parse(s.getRange(2, COLS.length).getValue());
+  if (typeof meta.rev !== 'number') throw new Error('A linha de controle da aba Registros está danificada.');
+  return meta;
+}
+
+
+function acaoLer() {
+  const meta = lerMeta();
+  const dados = meta.rev ? montarDados(meta) : lerFormatoAntigo();
+  return { ok: true, rev: meta.rev, dados: dados };
+}
+
+
+function montarDados(meta) {
+  const dados = { salas: {}, meses: {}, config: {} };
+  if (!meta.linhas) return dados;
+  const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ABA);
+  // Linha danificada gera erro de propósito: ignorá-la faria a próxima gravação apagá-la.
+  s.getRange(3, COLS.length, meta.linhas, 1).getValues().forEach(function (l, i) {
+    let r;
+    try { r = JSON.parse(l[0]); } catch (x) { throw new Error('A linha ' + (i + 3) + ' da aba Registros está danificada.'); }
+    if (r.t === 'config') dados.config = r.d;
+    else if (r.t === 'sala') dados.salas[r.s] = r.d;
+    else if (r.t === 'mes') { dados.meses[r.m] = r.d; dados.meses[r.m].unidades = {}; }
+    else if (r.t === 'lanc') dados.meses[r.m].unidades[r.s] = r.d;
+    else throw new Error('Registro desconhecido na linha ' + (i + 3) + ' da aba Registros.');
+  });
+  return dados;
+}
+
+
+function lerFormatoAntigo() {
+  const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ABA_ANTIGA);
+  if (s) {
+    const linhas = s.getDataRange().getValues();
+    for (let i = 1; i < linhas.length; i++) {
+      if (linhas[i][0] === CHAVE_ANTIGA && linhas[i][1]) {
+        const d = JSON.parse(linhas[i][1]);
+        return { salas: d.salas || {}, meses: d.meses || {}, config: {} };
+      }
+    }
+  }
+  return { salas: {}, meses: {}, config: {} };
+}
+
+
+// ===== GRAVAÇÃO =====
+
+function acaoSalvar(p) {
+  const d = p.dados;
+  if (!d || typeof d.salas !== 'object' || typeof d.meses !== 'object' || !d.salas || !d.meses) {
+    return { ok: false, erro: 'Dados incompletos: nada foi gravado.' };
+  }
+  const meta = lerMeta();
+  if (p.revBase !== meta.rev) {
+    return { ok: false, conflito: true, rev: meta.rev, ultimoId: meta.ultimoId, erro: 'Outro aparelho gravou antes.' };
+  }
+  // Nunca trocar um cadastro existente por um vazio
+  if (!Object.keys(d.salas).length) {
+    const atual = meta.rev ? montarDados(meta) : lerFormatoAntigo();
+    if (Object.keys(atual.salas).length) {
+      return { ok: false, erro: 'Gravação recusada: o cadastro enviado está vazio e a planilha tem salas.' };
+    }
+  }
+
+  const linhas = montarLinhas(d);
+  const nova = { rev: meta.rev + 1, linhas: linhas.length, ultimoId: String(p.idSalvamento || ''), gravadoEm: new Date().toISOString() };
+  linhas.unshift(['controle', '', '', '', '', '', JSON.stringify(nova)]);
+  linhas.forEach(function (l) {
+    if (l[COLS.length - 1].length > MAX_CELULA) throw new Error('Registro grande demais (sala ' + l[2] + '): nada foi gravado.');
+  });
+
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let s = ss.getSheetByName(ABA);
+  if (!s) {
+    s = ss.insertSheet(ABA);
+    s.getRange(1, 1, 1, COLS.length).setValues([COLS]);
+    s.setFrozenRows(1);
+  } else {
+    copiaDoDia(ss, s);
+  }
+
+  // Tudo entra em uma única operação; só depois as linhas que sobraram são limpas.
+  const antes = s.getLastRow();
+  const fim = linhas.length + 1;
+  if (s.getMaxRows() < fim) s.insertRowsAfter(s.getMaxRows(), fim - s.getMaxRows());
+  const area = s.getRange(2, 1, linhas.length, COLS.length);
+  area.setNumberFormat('@');
+  area.setValues(linhas);
+  SpreadsheetApp.flush();
+  if (antes > fim) s.getRange(fim + 1, 1, antes - fim, COLS.length).clearContent();
+
+  // Só confirma depois de reler o que ficou na planilha
+  const relido = s.getRange(2, COLS.length, linhas.length, 1).getValues();
+  for (let i = 0; i < linhas.length; i++) {
+    if (relido[i][0] !== linhas[i][COLS.length - 1]) throw new Error('A conferência da gravação falhou na linha ' + (i + 2) + '.');
+  }
+  return { ok: true, rev: nova.rev };
+}
+
+
+function montarLinhas(d) {
+  const linhas = [];
+  function linha(tipo, mes, sala, inquilino, valor, situacao, json) {
+    linhas.push([tipo, mes, sala, String(inquilino || ''), valor === undefined || valor === null ? '' : String(valor), situacao, JSON.stringify(json)]);
+  }
+  linha('config', '', '', '', '', '', { t: 'config', d: d.config || {} });
+  Object.keys(d.salas).sort().forEach(function (k) {
+    const s = d.salas[k];
+    linha('sala', '', k, s.nome, s.loc, s.status === 'ocup' ? 'ocupada' : 'vazia', { t: 'sala', s: k, d: s });
+  });
+  Object.keys(d.meses).sort().forEach(function (m) {
+    const geral = Object.assign({}, d.meses[m]);
+    const unidades = geral.unidades || {};
+    delete geral.unidades;
+    linha('mes', m, '', '', '', '', { t: 'mes', m: m, d: geral });
+    Object.keys(unidades).sort().forEach(function (k) {
+      const u = unidades[k];
+      linha('lanc', m, k, u.inquilino, u.loc_mes, u.pago ? 'pago' : 'a pagar', { t: 'lanc', m: m, s: k, d: u });
+    });
+  });
+  return linhas;
+}
+
+
+// Uma cópia oculta por dia, tirada antes da primeira gravação do dia.
+// Se falhar, não impede a gravação.
+function copiaDoDia(ss, s) {
+  try {
+    const nome = PREFIXO_COPIA + Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'yyyy-MM-dd');
+    if (ss.getSheetByName(nome)) return;
+    s.copyTo(ss).setName(nome).hideSheet();
+    const copias = ss.getSheets().filter(function (a) { return /^Copia \\d{4}-\\d{2}-\\d{2}$/.test(a.getName()); })
+      .sort(function (a, b) { return a.getName() < b.getName() ? -1 : 1; });
+    while (copias.length > MAX_COPIAS) ss.deleteSheet(copias.shift());
+  } catch (erro) { console.error('Cópia do dia: ' + erro); }
+}
+
+
+// ===== IGP-M (Banco Central, série 189) =====
 
 function buscarIgpm() {
   const url = 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.189/dados/ultimos/12?formato=json';
@@ -679,15 +940,11 @@ function getPastaContratos() {
 }
 
 
-function uploadContrato(corpo) {
-  const pasta = getPastaContratos();
-
-  const bytes = Utilities.base64Decode(corpo.arquivoBase64);
-  const blob = Utilities.newBlob(bytes, corpo.mimeType || 'application/pdf', corpo.nomeArquivo);
-
-  const arquivo = pasta.createFile(blob);
+function uploadContrato(p) {
+  const bytes = Utilities.base64Decode(p.arquivoBase64);
+  const blob = Utilities.newBlob(bytes, p.mimeType || 'application/pdf', p.nomeArquivo);
+  const arquivo = getPastaContratos().createFile(blob);
   arquivo.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-
   return {
     ok: true,
     id: arquivo.getId(),
@@ -698,78 +955,17 @@ function uploadContrato(corpo) {
 }
 
 
-function excluirContrato(corpo) {
+function excluirContrato(p) {
   try {
-    DriveApp.getFileById(corpo.id).setTrashed(true);
+    const arquivo = DriveApp.getFileById(p.id);
+    const pastas = arquivo.getParents();
+    let daPasta = false;
+    while (pastas.hasNext()) if (pastas.next().getName() === PASTA_CONTRATOS) daPasta = true;
+    if (!daPasta) return { ok: true, aviso: 'Arquivo fora da pasta de contratos: mantido no Drive.' };
+    arquivo.setTrashed(true);
     return { ok: true };
   } catch (erro) {
-    // Arquivo ja removido do Drive manualmente: nao trava a exclusao no app
-    return { ok: true, aviso: String(erro) };
-  }
-}
-
-
-function getAba() {
-  const planilha = SpreadsheetApp.getActiveSpreadsheet();
-  let aba = planilha.getSheetByName(NOME_ABA);
-  if (!aba) {
-    aba = planilha.insertSheet(NOME_ABA);
-    aba.getRange(1, 1, 1, 2).setValues([['chave', 'json']]);
-    aba.setColumnWidth(2, 600);
-  }
-  return aba;
-}
-
-
-function lerDados() {
-  const aba = getAba();
-  const linhas = aba.getDataRange().getValues();
-
-  for (let i = 1; i < linhas.length; i++) {
-    if (linhas[i][0] === CHAVE_LINHA) {
-      const jsonTexto = linhas[i][1];
-      if (jsonTexto) {
-        return JSON.parse(jsonTexto);
-      }
-    }
-  }
-
-  return { salas: {}, meses: {} };
-}
-
-
-function salvarDados(dados) {
-  const trava = LockService.getScriptLock();
-  trava.waitLock(10000);
-
-  try {
-    const aba = getAba();
-    const linhas = aba.getDataRange().getValues();
-    const jsonTexto = JSON.stringify({
-      salas: dados.salas || {},
-      meses: dados.meses || {}
-    });
-
-    let linhaEncontrada = -1;
-    for (let i = 1; i < linhas.length; i++) {
-      if (linhas[i][0] === CHAVE_LINHA) {
-        linhaEncontrada = i + 1;
-        break;
-      }
-    }
-
-    if (linhaEncontrada === -1) {
-      const novaLinha = aba.getLastRow() + 1;
-      aba.getRange(novaLinha, 1, 1, 2).setValues([[CHAVE_LINHA, jsonTexto]]);
-    } else {
-      aba.getRange(linhaEncontrada, 2).setValue(jsonTexto);
-    }
-
-    aba.getRange(1, 4).setValue('Última atualização:');
-    aba.getRange(1, 5).setValue(new Date());
-
-  } finally {
-    trava.releaseLock();
+    return { ok: true, aviso: String(erro) }; // já removido manualmente
   }
 }
 `;
@@ -783,122 +979,18 @@ function salvarDados(dados) {
 // ============================================================
 const API_URL = 'https://script.google.com/macros/s/AKfycbxXNY_Ua-kQB5KcONNZ9gyc0Q4xe1VJ-Z5WfP8zdG9QsD9BNMXM0LvhMSeQN7XGUbrA/exec';
 
-function getApiUrl(){
-  return API_URL.trim();
-}
-
-function openConfig(){
-  document.getElementById('cfgApiUrl').value = API_URL;
-  document.getElementById('cfgScript').value = APPS_SCRIPT_CODE;
-  document.getElementById('cfgStatusLine').style.display = 'none';
-  dlgConfig.showModal();
-}
-
-function copiarScript(){
-  const ta = document.getElementById('cfgScript');
-  ta.select();
-  ta.setSelectionRange(0, 999999);
-  navigator.clipboard.writeText(APPS_SCRIPT_CODE).then(() => {
-    const btn = event.target;
-    const textoOriginal = btn.textContent;
-    btn.textContent = '✔ Copiado!';
-    setTimeout(() => { btn.textContent = textoOriginal; }, 1800);
-  }).catch(() => {
-    document.execCommand('copy');
-  });
-}
-
-function setCfgStatus(state, text){
-  const line = document.getElementById('cfgStatusLine');
-  const dot = document.getElementById('cfgDot');
-  const txt = document.getElementById('cfgStatusText');
-  line.style.display = 'flex';
-  dot.className = 'cfg-dot ' + state;
-  txt.textContent = text;
-}
-
-function validarFormatoUrl(url){
-  if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url)){
-    if(url.includes('/dev')){
-      return 'A URL termina em "/dev" — essa é a versão de teste, só funciona pra você logado. Use "Implantar > Gerenciar implantações" e copie a URL que termina em "/exec".';
-    }
-    if(!url.startsWith('https://script.google.com/')){
-      return 'Isso não parece uma URL do Apps Script. Ela deve começar com "https://script.google.com/macros/s/..."';
-    }
-    if(!url.endsWith('/exec')){
-      return 'A URL deve terminar exatamente em "/exec". Confira se não sobrou nenhum texto extra ao copiar.';
-    }
-  }
-  return null;
-}
-
-async function testarConexao(){
-  const url = document.getElementById('cfgApiUrl').value.trim();
-  if(!url){ setCfgStatus('err', 'Nenhuma URL configurada no arquivo.'); return; }
-
-  const erroFormato = validarFormatoUrl(url);
-  if(erroFormato){ setCfgStatus('err', erroFormato); return; }
-
-  setCfgStatus('pending', 'Testando conexão...');
-  try {
-    const resp = await fetch(url, { redirect: 'follow' });
-
-    if (resp.status === 401 || resp.status === 403) {
-      setCfgStatus('err', `A planilha recusou o acesso (HTTP ${resp.status}). No Apps Script, vá em "Implantar > Gerenciar implantações", edite e confirme que "Quem pode acessar" está como "Qualquer pessoa" — depois implante de novo.`);
-      return;
-    }
-    if (!resp.ok) {
-      setCfgStatus('err', `A planilha respondeu com erro HTTP ${resp.status}. Tente reimplantar o script (Nova implantação) e atualizar a URL no arquivo.`);
-      return;
-    }
-
-    const texto = await resp.text();
-    let dados;
-    try {
-      dados = JSON.parse(texto);
-    } catch(e){
-      if(texto.includes('<html') || texto.includes('accounts.google.com') || texto.includes('Sign in')){
-        setCfgStatus('err', 'O Google pediu login em vez de devolver dados — confirme que "Quem pode acessar" está em "Qualquer pessoa" na implantação.');
-      } else {
-        setCfgStatus('err', 'A URL respondeu, mas não em formato JSON válido. Confira se colou todo o código do Code.gs e se implantou como "App da Web".');
-      }
-      return;
-    }
-
-    if (dados && dados.erro) {
-      setCfgStatus('err', `O script rodou, mas retornou um erro interno: ${dados.erro}`);
-      return;
-    }
-
-    if (dados && typeof dados === 'object') {
-      const nSalas = dados.salas ? Object.keys(dados.salas).length : 0;
-      setCfgStatus('ok', `Conexão OK! ${nSalas} sala(s) encontrada(s) na planilha.`);
-    } else {
-      setCfgStatus('err', 'Resposta inesperada da planilha.');
-    }
-  } catch(erro){
-    setCfgStatus('err', 'Não foi possível conectar. Confira sua internet e se a URL está correta.');
-    console.error(erro);
-  }
-}
-
-function salvarConfig(){
-  // A URL agora mora no arquivo HTML (constante API_URL no topo do script).
-  // Este botão só fecha o painel — para trocar a URL, edite o arquivo e suba no GitHub.
-  alert('Para trocar a URL da planilha, edite o arquivo HTML e altere a constante API_URL no início do bloco <script>. Depois salve e suba para o GitHub.');
-  dlgConfig.close();
-}
-
-function atualizarAlertConfig(){
-  document.getElementById('alertConfig').style.display = API_URL ? 'none' : 'block';
-}
-
 // ============================================================
 // ESTADO
 // ============================================================
 // Versão exibida no app e nos relatórios. Altere aqui a cada nova entrega.
-const VERSAO_APP = 'V7.5';
-const VERSAO_DATA = '01/12/2026';
+// HISTÓRICO
+//   V8.0.0 (31/12/2026) senha conferida na planilha; gravação só depois de leitura confirmada;
+//                       um registro por linha (fim do limite de 50.000 caracteres); revisão contra
+//                       sobreposição entre aparelhos; cópia diária; abas Início e Config.; padrão visual;
+//                       painel com pagamentos a partir de 01/2027.
+//   V7.5   (01/12/2026) versão anterior.
+const VERSAO_APP = 'V8.0.0';
+const VERSAO_DATA = '31/12/2026';
 (function(){
   const el = document.getElementById('versaoApp');
   if(el){ el.textContent = VERSAO_APP; el.title = `Versão ${VERSAO_APP} — ${VERSAO_DATA}`; }
@@ -911,6 +1003,7 @@ let meses = {};
 // dia do mês, em Brasília, ele já devolvia o mês seguinte).
 function hojeISO(){ const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 let curMonth = hojeISO().slice(0,7);
+let dataLoaded = false; // só vira true depois de uma leitura confirmada
 let editKey = null;
 let temAlteracaoPendente = false;
 let filtroBusca = '';
@@ -921,104 +1014,394 @@ function setStatus(texto, classe){
   el.className = classe || '';
 }
 
-async function carregarDaNuvem() {
-  atualizarAlertConfig();
-  const url = getApiUrl();
-  if(!url){
-    setStatus('Sem planilha conectada', 'err');
-    salas = {}; meses = {};
-    renderAll();
-    return;
-  }
+// ============================================================
+// CONEXÃO, SENHA, LEITURA E GRAVAÇÃO
+// Regras: (1) nada é gravado antes de uma leitura confirmada;
+// (2) "salvo" só aparece depois que a planilha confirma;
+// (3) gravação feita sobre dados desatualizados é recusada.
+// A senha é conferida no Apps Script e fica só na memória desta página.
+// ============================================================
+const el = id => document.getElementById(id);
+let urlAtual = API_URL.trim();
+let backendOk = false;       // confirmou que a planilha já tem o Code.gs da V8
+let senhaSessao = '';
+let liberado = false;
+let revisao = 0;
+let conflito = false;
+let enviando = null;
+let versaoLocal = 0;
+const idsMeus = new Set();   // gravações desta página, para reconhecer a própria resposta perdida
 
-  document.body.style.opacity = '0.5';
+function getApiUrl(){ return urlAtual; }
+const urlValida = u => /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(u);
+
+async function buscarJson(opcoes, limite){
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), limite || 45000);
+  try{
+    const r = await fetch(urlAtual, { redirect: 'follow', cache: 'no-store', signal: ctrl.signal, ...opcoes });
+    if(!r.ok) throw new Error(`A planilha respondeu com erro HTTP ${r.status}.`);
+    const texto = await r.text();
+    try { return JSON.parse(texto); }
+    catch(e){ throw new Error('A planilha não respondeu no formato esperado. Confira se a implantação está com acesso para "Qualquer pessoa".'); }
+  } catch(e){
+    if(e.name === 'AbortError') throw new Error('A planilha demorou demais para responder.');
+    if(e instanceof TypeError) throw new Error('Sem conexão com a planilha. Confira a internet.');
+    throw e;
+  } finally { clearTimeout(t); }
+}
+
+// O Code.gs antigo trata qualquer envio como gravação. Por isso, antes do
+// primeiro envio, uma consulta sem efeito confirma que a planilha é a da V8.
+async function confirmarBackend(){
+  if(backendOk) return;
+  const r = await buscarJson({ method: 'GET' });
+  if(!r || !(r.api >= 8)) throw new Error('A planilha ainda está com o Code.gs antigo. Cole o Code.gs da versão 8 e reimplante. Nada foi gravado.');
+  backendOk = true;
+}
+
+async function chamarApi(corpo, limite){
+  await confirmarBackend();
+  return buscarJson({
+    method: 'POST',
+    body: JSON.stringify({ ...corpo, senha: senhaSessao }),
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+  }, limite);
+}
+
+function mostrarAviso(texto, botoes){
+  el('avisoTexto').textContent = texto;
+  el('avisoBotoes').innerHTML = botoes || '';
+  el('avisoGravacao').hidden = !texto;
+}
+
+async function carregarDaNuvem(){
   setStatus('Sincronizando...', '');
-  try {
-    const resposta = await fetch(url, { redirect: 'follow' });
+  const r = await chamarApi({ acao: 'ler' });
+  if(!r.ok) { const e = new Error(r.erro || 'Falha na leitura.'); e.codigo = r.codigo; throw e; }
+  if(!r.dados || typeof r.dados.salas !== 'object' || typeof r.dados.meses !== 'object' || typeof r.rev !== 'number')
+    throw new Error('A leitura veio incompleta. Nada será gravado.');
 
-    if (resposta.status === 401 || resposta.status === 403) {
-      throw new Error(`A planilha recusou o acesso (HTTP ${resposta.status}). Abra "⚙️ Conexão" e confira se a implantação está com "Quem pode acessar" = "Qualquer pessoa".`);
-    }
-    if (!resposta.ok) {
-      throw new Error(`A planilha respondeu com erro HTTP ${resposta.status}. Tente reimplantar o script e atualizar a URL em "⚙️ Conexão".`);
-    }
+  salas = r.dados.salas;
+  meses = r.dados.meses;
+  cfg = { ...CFG0, ...(r.dados.config || {}) };
+  revisao = r.rev;
+  dataLoaded = true;
+  conflito = false;
+  temAlteracaoPendente = false;
+  clearTimeout(timerSalvamento);
+  mostrarAviso('');
+  setStatus('✓ Conectado', 'ok');
+  aplicarCfg();
 
-    const texto = await resposta.text();
-    let dados;
-    try {
-      dados = JSON.parse(texto);
-    } catch(e){
-      if(texto.includes('<html') || texto.includes('accounts.google.com') || texto.includes('Sign in')){
-        throw new Error('O Google pediu login em vez de devolver dados. Abra "⚙️ Conexão", clique em "Testar Conexão" para mais detalhes, e confira a permissão de acesso da implantação.');
-      }
-      throw new Error('Resposta da planilha não é um JSON válido. Verifique se a URL termina em /exec e se o script está publicado corretamente.');
+  const mig = migrarContratos();
+  renderAll();
+  if(mig.mudou){
+    salvarDados();
+    if(mig.corrigidas.length){
+      alert(`Contratos corrigidos automaticamente na(s) sala(s): ${mig.corrigidas.join(', ')}.\n\n` +
+        `O contrato mais recente ficou como vigente, o anterior foi encerrado na véspera do início dele, ` +
+        `e a data de término que estava preenchida passou para o campo "Término previsto".\n\n` +
+        `Confira em Cadastro → 📄 Contratos. Se a data de saída do inquilino anterior não for a correta, ajuste em ✏️ Editar.`);
     }
-
-    if (dados && dados.erro) {
-      throw new Error('O script rodou, mas retornou um erro interno: ' + dados.erro);
-    }
-
-    salas = dados.salas || {};
-    meses = dados.meses || {};
-
-    setStatus('✔ Nuvem conectada', 'ok');
-    const mig = migrarContratos();
-    renderAll();
-    if(mig.mudou){
-      salvarDados();
-      if(mig.corrigidas.length){
-        alert(`Contratos corrigidos automaticamente na(s) sala(s): ${mig.corrigidas.join(', ')}.\n\n` +
-          `O contrato mais recente ficou como vigente, o anterior foi encerrado na véspera do início dele, ` +
-          `e a data de término que estava preenchida passou para o campo "Término previsto".\n\n` +
-          `Confira em Cadastro → 📄 Contratos. Se a data de saída do inquilino anterior não for a correta, ajuste em ✏️ Editar.`);
-      }
-    }
-  } catch (erro) {
-    setStatus('❌ Erro na conexão', 'err');
-    alert('Erro ao conectar com a planilha:\n\n' + erro.message + '\n\nO sistema seguirá com os dados que estavam carregados localmente (se houver).');
-    console.error(erro);
-    renderAll();
-  } finally {
-    document.body.style.opacity = '1';
   }
 }
 
 let timerSalvamento;
-function salvarDados() {
+function salvarDados(){
+  if(!dataLoaded) return; // nunca gravar sem leitura confirmada
   renderAll();
+  versaoLocal++;
   temAlteracaoPendente = true;
+  if(conflito) return;
   setStatus('Alterações pendentes...', 'unsaved');
-
-  const url = getApiUrl();
-  if(!url){
-    setStatus('⚠ Sem planilha conectada (não salvo)', 'err');
-    return;
-  }
-
   clearTimeout(timerSalvamento);
-  timerSalvamento = setTimeout(async () => {
-    try {
-      await fetch(url, {
-        method: 'POST',
-        body: JSON.stringify({ salas: salas, meses: meses }),
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-      });
-      temAlteracaoPendente = false;
-      setStatus('✔ Salvo com sucesso', 'ok');
-    } catch (erro) {
-      setStatus('❌ Erro ao salvar', 'err');
-      console.error("Erro ao salvar:", erro);
-    }
-  }, 1500);
+  timerSalvamento = setTimeout(enviarDados, 1500);
 }
+
+// Uma gravação por vez. Devolve true só quando tudo está confirmado na planilha.
+function enviarDados(){
+  clearTimeout(timerSalvamento);
+  if(!enviando) enviando = _enviarDados().finally(() => { enviando = null; });
+  return enviando;
+}
+async function _enviarDados(){
+  while(dataLoaded && temAlteracaoPendente && !conflito){
+    const v = versaoLocal;
+    const id = 's' + Date.now() + Math.random().toString(36).slice(2, 8);
+    idsMeus.add(id);
+    setStatus('Salvando...', 'unsaved');
+    try{
+      const r = await chamarApi({ acao: 'salvar', revBase: revisao, idSalvamento: id, dados: { salas, meses, config: cfg } });
+      if(r.conflito){
+        // A gravação anterior desta página entrou, só a resposta se perdeu: segue daí
+        if(idsMeus.has(r.ultimoId)){ revisao = r.rev; continue; }
+        conflito = true;
+        setStatus('✗ Não salvo', 'err');
+        mostrarAviso('NÃO SALVO: outro aparelho gravou antes. Sincronize para receber os dados dele e refaça sua última alteração.',
+          `<button class="btn sm" onclick="fazerBackup()">💾 Baixar o que está na tela</button> <button class="btn sm primary" onclick="sincronizar(true)">🔄 Sincronizar</button>`);
+        return false;
+      }
+      if(!r.ok) throw new Error(r.erro || 'A planilha recusou a gravação.');
+      revisao = r.rev;
+      if(versaoLocal === v) temAlteracaoPendente = false;
+    } catch(erro){
+      console.error('Erro ao salvar:', erro);
+      setStatus('✗ Não salvo', 'err');
+      mostrarAviso('NÃO SALVO: ' + erro.message + ' Não feche esta página.',
+        `<button class="btn sm primary" onclick="enviarDados()">Tentar de novo</button> <button class="btn sm" onclick="fazerBackup()">💾 Baixar o que está na tela</button>`);
+      return false;
+    }
+  }
+  if(dataLoaded && !temAlteracaoPendente && !conflito){ mostrarAviso(''); setStatus('✓ Salvo e conferido', 'ok'); return true; }
+  return false;
+}
+
+async function sincronizar(descartar){
+  if(!liberado) return;
+  confirmarCampoEmEdicao();
+  if(temAlteracaoPendente && !descartar && !(await enviarDados())) return;
+  if(descartar && !confirm('Buscar os dados da planilha e descartar o que não foi salvo nesta tela?')) return;
+  try { await carregarDaNuvem(); }
+  catch(erro){ setStatus('✗ Sem conexão', 'err'); alert('Não foi possível sincronizar. Os dados da tela foram mantidos.\n\n' + erro.message); }
+}
+
+// Ao voltar para esta página, busca o que outro aparelho tiver gravado
+let ultimaConsulta = 0;
+async function conferirRevisao(){
+  if(document.hidden || !liberado || !dataLoaded || conflito || temAlteracaoPendente || enviando) return;
+  if(Date.now() - ultimaConsulta < 20000) return;
+  ultimaConsulta = Date.now();
+  try{
+    const r = await chamarApi({ acao: 'rev' }, 15000);
+    const ativo = document.activeElement;
+    const editando = document.querySelector('dialog[open]') || (ativo && /^(INPUT|TEXTAREA|SELECT)$/.test(ativo.tagName));
+    if(r.ok && r.rev !== revisao && !temAlteracaoPendente && !enviando && !editando) await carregarDaNuvem();
+  } catch(e){ /* a próxima gravação avisa, se for o caso */ }
+}
+document.addEventListener('visibilitychange', conferirRevisao);
+window.addEventListener('focus', conferirRevisao);
 
 // Aviso ao tentar sair com alterações ainda não persistidas na nuvem
 window.addEventListener('beforeunload', function(e){
-  if(temAlteracaoPendente){
-    e.preventDefault();
-    e.returnValue = '';
-  }
+  if(temAlteracaoPendente){ e.preventDefault(); e.returnValue = ''; }
 });
+
+// ============================================================
+// ENTRADA E SAÍDA
+// ============================================================
+function mostrarLogin(msg){
+  liberado = false;
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  el('login').hidden = false;
+  el('loginMsg').textContent = msg || '';
+  el('senha').value = '';
+}
+async function entrar(ev){
+  ev.preventDefault();
+  const senha = el('senha').value.trim();
+  if(!senha) return;
+  // Tela travada com alteração não salva: volta para ela sem recarregar
+  if(dataLoaded && temAlteracaoPendente){
+    if(senha !== senhaSessao){ el('loginMsg').textContent = '✗ Senha incorreta.'; return; }
+    liberado = true; el('login').hidden = true; enviarDados(); return;
+  }
+  const btn = el('btnEntrar');
+  btn.disabled = true; el('loginMsg').textContent = 'Conectando...';
+  senhaSessao = senha;
+  try{
+    await carregarDaNuvem();
+    liberado = true;
+    el('login').hidden = true; el('senha').value = ''; el('loginMsg').textContent = '';
+    showTab('inicio');
+  } catch(erro){
+    dataLoaded = false; senhaSessao = '';
+    setStatus('✗ Não carregado', 'err');
+    el('loginMsg').textContent = '✗ ' + erro.message;
+    el('loginUrl').hidden = !!erro.codigo;
+    el('senha').select();
+  } finally { btn.disabled = false; }
+}
+
+async function sair(){
+  if(!liberado) { location.replace('https://www.google.com'); return; }
+  el('cortina').hidden = false;           // cobre a tela na hora
+  document.title = 'Google';
+  confirmarCampoEmEdicao();
+  if(temAlteracaoPendente){
+    const ok = await Promise.race([enviarDados(), new Promise(r => setTimeout(() => r(false), 10000))]);
+    if(!ok){                               // não perde o que não foi salvo: trava na senha
+      mostrarLogin('Há uma alteração que ainda não foi salva. Entre com a senha para concluir.');
+      el('cortina').hidden = true; return;
+    }
+  }
+  location.replace('https://www.google.com');
+}
+let ultimoEsc = 0;
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){ const n = Date.now(); if(n - ultimoEsc < 600) sair(); ultimoEsc = n; return; }
+  if(!liberado || e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest('input,select,textarea,dialog'))) return;
+  if(e.key === '+' || e.key === '=') mudarLetra(1);
+  else if(e.key === '-') mudarLetra(-1);
+  else if(e.key.toLowerCase() === 'p') mudarCfg({ privado: !cfg.privado });
+});
+
+async function trocarSenha(ev){
+  ev.preventDefault();
+  const atual = el('sAtual').value.trim(), nova = el('sNova').value.trim();
+  if(atual !== senhaSessao) return alert('A senha atual não confere.');
+  if(nova.length < 8) return alert('A nova senha precisa ter pelo menos 8 caracteres.');
+  if(nova !== el('sNova2').value.trim()) return alert('A confirmação não é igual à nova senha.');
+  if(temAlteracaoPendente && !(await enviarDados())) return;
+  try{
+    const r = await chamarApi({ acao: 'trocarSenha', nova });
+    if(!r.ok) throw new Error(r.erro);
+    senhaSessao = nova; ev.target.reset();
+    alert('Senha trocada. Os outros aparelhos vão pedir a nova senha.');
+  } catch(erro){ alert('A senha NÃO foi trocada.\n\n' + erro.message); }
+}
+
+// ============================================================
+// CONFIG. (preferências gravadas na planilha)
+// ============================================================
+const CFG0 = { fonte: 100, estilo: 'padrao', tema: 'light', privado: false, escuro: 0, abasOcultas: [] };
+let cfg = { ...CFG0 };
+const NIVEIS = [80,90,100,110,120,130,140,150];
+const ESTILOS = { padrao: 'Padrão', planilha: 'Planilha (Excel)', windows: 'Windows', grafite: 'Grafite' };
+
+function mudarCfg(p){ Object.assign(cfg, p); aplicarCfg(); salvarDados(); }
+function mudarLetra(d){ const n = NIVEIS[NIVEIS.indexOf(cfg.fonte) + d]; if(n) mudarCfg({ fonte: n }); }
+function proximoEstilo(){ const k = Object.keys(ESTILOS); mudarCfg({ estilo: k[(k.indexOf(cfg.estilo) + 1) % k.length] }); }
+function escurecer(v){ v = Number(v) || 0; el('escurecer').style.opacity = v * .0088; el('faixaEscuro').value = v; el('numEscuro').textContent = v + '%'; }
+
+function aplicarCfg(){
+  const raiz = document.documentElement;
+  raiz.setAttribute('data-theme', cfg.tema);
+  raiz.setAttribute('data-estilo', cfg.estilo);
+  raiz.style.zoom = cfg.fonte / 100;
+  raiz.classList.toggle('privado', cfg.privado);
+  el('btnPriv').setAttribute('aria-pressed', cfg.privado);
+  el('fMenos').disabled = cfg.fonte <= 80; el('fMais').disabled = cfg.fonte >= 150;
+  el('fAtual').textContent = cfg.fonte + '%';
+  escurecer(cfg.escuro);
+  el('estilos').innerHTML = Object.entries(ESTILOS).map(([k, n]) =>
+    `<button class="btn" aria-pressed="${k === cfg.estilo}" onclick="mudarCfg({estilo:'${k}'})">${k === cfg.estilo ? '✓ ' : ''}${n}</button>`).join('');
+  const abas = [...document.querySelectorAll('.tab')];
+  abas.forEach(a => { a.hidden = cfg.abasOcultas.includes(a.dataset.id); });
+  el('cAbas').innerHTML = abas.filter(a => a.dataset.id !== 'inicio' && a.dataset.id !== 'config').map(a =>
+    `<label class="btn"><input type="checkbox" value="${a.dataset.id}" ${a.hidden ? '' : 'checked'} onchange="mudarAbas()"> ${a.textContent}</label>`).join('');
+}
+function mudarAbas(){ mudarCfg({ abasOcultas: [...document.querySelectorAll('#cAbas input:not(:checked)')].map(i => i.value) }); }
+
+// Modo privado: no celular, um toque revela o bloco por 15 segundos
+const esconderTudo = () => document.querySelectorAll('.revelado').forEach(b => b.classList.remove('revelado'));
+document.addEventListener('pointerdown', e => {
+  if(!cfg.privado || e.pointerType === 'mouse') return;
+  const b = e.target.closest('.card'); if(!b) return;
+  b.classList.add('revelado'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('revelado'), 15000);
+});
+window.addEventListener('blur', esconderTudo);
+
+function copiarScript(){
+  const ta = el('cfgScript'); ta.select();
+  navigator.clipboard.writeText(APPS_SCRIPT_CODE).then(() => alert('Código copiado.')).catch(() => { document.execCommand('copy'); });
+}
+
+async function trocarUrl(ev){
+  ev.preventDefault();
+  const u = ev.target.querySelector('input').value.trim();
+  if(!urlValida(u)) return alert('A URL precisa começar com https://script.google.com/macros/s/ e terminar em /exec.');
+  if(liberado && temAlteracaoPendente && !(await enviarDados())) return;
+  urlAtual = u; backendOk = false; dataLoaded = false; senhaSessao = ''; temAlteracaoPendente = false;
+  mostrarLogin('URL trocada só nesta sessão. Entre com a senha dessa planilha.');
+}
+async function baixarAppComUrl(){
+  try{
+    const fonte = await (await fetch(location.href, { cache: 'no-store' })).text();
+    const novo = fonte.replace(/const API_URL = '[^']*'/, () => `const API_URL = '${urlAtual}'`);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([novo], { type: 'text/html' })); a.download = 'index.html'; a.click();
+  } catch(e){ alert('Abra o app pelo endereço do GitHub para baixar.'); }
+}
+async function testarConexao(){
+  const alvo = el('cfgStatusText'); alvo.textContent = 'Testando...';
+  try{
+    const r = await chamarApi({ acao: 'rev' });
+    alvo.textContent = r.ok ? `✓ Conexão e senha corretas. Revisão ${r.rev} na planilha.` : '✗ ' + r.erro;
+  } catch(e){ alvo.textContent = '✗ ' + e.message; }
+}
+
+// ============================================================
+// PAINEL — o controle de pagamentos vale a partir desta competência.
+// Cada valor em aberto fica com o inquilino que ocupava a sala NAQUELE mês,
+// mesmo depois de o contrato ser encerrado e outro inquilino entrar.
+// ============================================================
+const CONTROLE_DESDE = '2027-01';
+
+function calcularDoMes(m){           // usa o mesmo cálculo das abas, sem trocar o mês da tela
+  const guardado = curMonth;
+  curMonth = m;
+  try { return calcularCompetencia().calc; } finally { curMonth = guardado; }
+}
+
+function renderInicio(calc){
+  const porSala = (a,b) => a.localeCompare(b, undefined, {numeric:true});
+  const q = (t, v, s) => `<div class="quadro"><small>${t}</small><b>${v}</b><span>${s}</span></div>`;
+  const soma = l => l.reduce((t, c) => t + c.total, 0);
+  const comControle = curMonth >= CONTROLE_DESDE;
+
+  const ocup = Object.values(calc).filter(c => c.isOcup);
+  const pagas = ocup.filter(c => c.u.pago), abertas = ocup.filter(c => !c.u.pago);
+  const vazias = Object.keys(calc).filter(k => !calc[k].isOcup).sort(porSala);
+  const perda = vazias.reduce((t, k) => t + (Number(salas[k].loc) || 0), 0);
+  el('iniMes').textContent = formatMonth(curMonth);
+  el('iniDados').innerHTML =
+    q('Total do mês', 'R$ ' + brl(soma(ocup)), ocup.length + ' sala(s) ocupada(s)') +
+    (comControle
+      ? q('✓ Recebido', 'R$ ' + brl(soma(pagas)), pagas.length + ' sala(s)') +
+        q('○ A receber', 'R$ ' + brl(soma(abertas)), abertas.length + ' sala(s)')
+      : q('Pagamentos', '—', 'O controle começa em ' + formatMonth(CONTROLE_DESDE))) +
+    q('Salas vazias', vazias.length, vazias.length
+      ? vazias.map(escapeHtml).join(', ') + ` · deixa de render R$ ${brl(perda)} por mês, pelo último aluguel cadastrado` : 'nenhuma');
+
+  // Em aberto: meses já encerrados, do início do controle até o mês passado
+  const hoje = mesHojeReal();
+  const devidos = [];
+  Object.keys(meses).filter(m => m >= CONTROLE_DESDE && m < hoje).sort().forEach(m => {
+    const c = calcularDoMes(m);
+    Object.keys(c).sort(porSala).forEach(k => {
+      if(c[k].isOcup && !c[k].u.pago && c[k].total > 0) devidos.push({ m, k, nome: c[k].nomeMes, total: c[k].total });
+    });
+  });
+  el('tblAbertos').innerHTML = devidos.length
+    ? `<table><thead><tr><th>Mês</th><th>Sala</th><th>Inquilino da época</th><th class="num">Valor</th></tr></thead><tbody>` +
+      devidos.map(d => `<tr><td>${formatMonth(d.m)}</td><td><b>${escapeHtml(d.k)}</b></td><td>${escapeHtml(d.nome)}${salas[d.k] && normNome(salas[d.k].nome) !== normNome(d.nome) ? ' <span class="badge-hist">já saiu</span>' : ''}</td><td class="num">R$ ${brl(d.total)}</td></tr>`).join('') +
+      `</tbody><tfoot><tr class="total"><td colspan="3">TOTAL EM ABERTO</td><td class="num">R$ ${brl(soma(devidos))}</td></tr></tfoot></table>`
+    : `<p>${hoje <= CONTROLE_DESDE ? 'O controle começa em ' + formatMonth(CONTROLE_DESDE) + '. Aqui vão aparecer os meses que terminarem sem pagamento marcado.' : '✓ Nenhum mês anterior em aberto.'}</p>`;
+
+  // Ano da competência em exibição
+  const ano = curMonth.slice(0,4);
+  const linhas = Object.keys(meses).filter(m => m.slice(0,4) === ano).sort().map(m => {
+    const l = Object.values(calcularDoMes(m)), o = l.filter(c => c.isOcup);
+    return { m, total: soma(o), pago: soma(o.filter(c => c.u.pago)), vazias: l.length - o.length };
+  });
+  const maior = Math.max(1, ...linhas.map(l => l.total));
+  el('iniAno').textContent = ano;
+  el('tblAno').innerHTML = `<table><thead><tr><th>Mês</th><th style="width:35%">Recebido (cheio) e a receber (contorno)</th><th class="num">Total</th><th class="num">✓ Recebido</th><th class="num">○ A receber</th><th class="num">Vazias</th></tr></thead><tbody>` +
+    linhas.map(l => {
+      const ctl = l.m >= CONTROLE_DESDE;
+      return `<tr><td><b>${formatMonth(l.m)}</b></td><td><div class="barra ${ctl ? '' : 'sem'}" style="width:${l.total / maior * 100}%"><i style="width:${ctl && l.total ? l.pago / l.total * 100 : 0}%"></i></div></td>` +
+        `<td class="num">${brl(l.total)}</td><td class="num">${ctl ? brl(l.pago) : '—'}</td><td class="num">${ctl ? brl(l.total - l.pago) : '—'}</td><td class="num">${l.vazias}</td></tr>`;
+    }).join('') + `</tbody></table>`;
+}
+
+function iniciarApp(){
+  el('cfgScript').value = APPS_SCRIPT_CODE;
+  document.querySelectorAll('.campoUrl').forEach(i => { i.value = urlAtual; });
+  aplicarCfg();
+  setStatus('Aguardando senha', '');
+  el('senha').focus();
+}
 
 function restaurarBackup(event){
   const file = event.target.files[0];
@@ -1034,11 +1417,15 @@ function restaurarBackup(event){
           event.target.value = '';
           return;
         }
+        if(!dataLoaded) return alert('Os dados não foram carregados. Entre no sistema antes de restaurar.');
+        fazerBackup(); // guarda o estado atual antes de substituir
         salas = data.salas;
         meses = data.meses;
+        if(data.config) cfg = { ...CFG0, ...data.config };
+        aplicarCfg();
         migrarContratos();
         salvarDados();
-        alert('Backup restaurado e sincronização iniciada.');
+        alert('Backup restaurado na tela. Aguarde o aviso "Salvo e conferido" no topo.');
       } else {
         alert('O arquivo selecionado não tem o formato correto de backup.');
       }
@@ -1051,7 +1438,8 @@ function restaurarBackup(event){
 }
 
 function fazerBackup(){
-  const blob = new Blob([JSON.stringify({salas, meses}, null, 2)], {type: 'application/json'});
+  if(!dataLoaded) return alert('Os dados não foram carregados: não há o que copiar.');
+  const blob = new Blob([JSON.stringify({versao: VERSAO_APP, salas, meses, config: cfg}, null, 2)], {type: 'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `backup-locacoes-${hojeISO()}.json`;
@@ -1553,7 +1941,7 @@ function renderContratos(){
       ? `<a class="btn sm" href="${escapeHtml(c.arquivoUrl)}" target="_blank" rel="noopener">📄 Abrir PDF</a>`
       : `<span class="hint" style="margin:0;font-size:12px;">Sem PDF anexado</span>`;
     const encerrar = vigente
-      ? `<button class="btn sm" style="color:var(--accent);border-color:var(--accent);" onclick="encerrarContrato('${c.id}')" title="Registra a saída do inquilino e deixa a sala vazia a partir do mês seguinte">🚪 Encerrar contrato</button>`
+      ? `<button class="btn sm" style="color:var(--brand);border-color:var(--brand);" onclick="encerrarContrato('${c.id}')" title="Registra a saída do inquilino e deixa a sala vazia a partir do mês seguinte">🚪 Encerrar contrato</button>`
       : '';
     const prazo = c.dataTermino ? fmtData(c.dataTermino) : 'sem prazo informado';
     return `<div class="ctr-item ${vigente ? 'vigente' : 'encerrado'}">
@@ -1774,22 +2162,9 @@ function enviarPdfDrive(file, sala, inquilino){
         const limpo = s => String(s||'').replace(/[^\p{L}\p{N}\s._-]/gu,'').trim().slice(0,40);
         const nomeArquivo = `Sala ${limpo(sala)} - ${limpo(inquilino)} - ${new Date().getFullYear()}.pdf`;
 
-        const resp = await fetch(url, {
-          method: 'POST',
-          redirect: 'follow',
-          body: JSON.stringify({
-            acao: 'uploadContrato',
-            arquivoBase64: base64,
-            nomeArquivo: nomeArquivo,
-            mimeType: 'application/pdf'
-          }),
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-        });
-
-        const txt = await resp.text();
-        let r;
-        try { r = JSON.parse(txt); }
-        catch(e){ return reject(new Error('O Apps Script não retornou JSON. Confira se o Code.gs foi atualizado e reimplantado.')); }
+        const r = await chamarApi({
+          acao: 'uploadContrato', arquivoBase64: base64, nomeArquivo: nomeArquivo, mimeType: 'application/pdf'
+        }, 120000);
 
         if(!r.ok) return reject(new Error(r.erro || 'Erro desconhecido no Apps Script.'));
         resolve({ id: r.id, url: r.url, nome: r.nome });
@@ -1851,12 +2226,7 @@ async function excluirContrato(id){
   if(c.arquivoId){
     if(confirm('Deseja também mover o PDF para a lixeira do Google Drive?\n\nOK = apaga o PDF do Drive\nCancelar = mantém o arquivo no Drive')){
       try{
-        await fetch(getApiUrl(), {
-          method: 'POST',
-          redirect: 'follow',
-          body: JSON.stringify({ acao: 'excluirContrato', id: c.arquivoId }),
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-        });
+        await chamarApi({ acao: 'excluirContrato', id: c.arquivoId });
       } catch(erro){ console.error('Erro ao excluir PDF do Drive:', erro); }
     }
   }
@@ -1867,15 +2237,13 @@ async function excluirContrato(id){
   salvarDados();
 }
 
-function toggleTheme(){
-  const isDark = document.documentElement.getAttribute('data-theme')==='dark';
-  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
-}
-function showTab(id, el){
+function toggleTheme(){ mudarCfg({ tema: cfg.tema === 'dark' ? 'light' : 'dark' }); }
+function showTab(id){
   confirmarCampoEmEdicao();
   document.querySelectorAll('.panel, .tab').forEach(e => e.classList.remove('active'));
   document.getElementById('panel-'+id).classList.add('active');
-  el.classList.add('active');
+  document.querySelector(`.tab[data-id="${id}"]`).classList.add('active');
+  document.querySelector('.search-bar').style.display = (id === 'inicio' || id === 'config') ? 'none' : '';
   renderAll();
 }
 
@@ -2260,7 +2628,12 @@ function salvarUnit(num, campo, val){
   else meses[curMonth].unidades[num][campo] = parseNum(val);
   salvarDados();
 }
-function togglePago(num){ meses[curMonth].unidades[num].pago = !meses[curMonth].unidades[num].pago; salvarDados(); }
+function togglePago(num){
+  const u = meses[curMonth].unidades[num];
+  u.pago = !u.pago;
+  if(u.pago) u.pagoEm = hojeISO(); else delete u.pagoEm; // dia em que foi marcado
+  salvarDados();
+}
 
 function marcarReajustado(num){
   const nome = salas[num] && salas[num].nome ? salas[num].nome : num;
@@ -2314,14 +2687,7 @@ async function obterIgpm(){
   if(!Array.isArray(dados) || !dados.length){
     const api = getApiUrl();
     if(!api) throw new Error('Sem acesso direto ao Banco Central e sem planilha conectada.');
-    const r = await fetch(api, {
-      method: 'POST', redirect: 'follow',
-      body: JSON.stringify({ acao: 'igpm' }),
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-    });
-    let j;
-    try { j = JSON.parse(await r.text()); }
-    catch(e){ throw new Error('O Apps Script não respondeu. Confira se o Code.gs novo foi colado e reimplantado.'); }
+    const j = await chamarApi({ acao: 'igpm' });
     if(!j.ok) throw new Error(j.erro || 'Falha ao consultar o IGP-M.');
     dados = j.dados;
   }
@@ -2586,6 +2952,22 @@ function aplicarFiltro(){
   renderAll();
 }
 
+// Botões de seleção: valem para todas as abas com lista, junto com a busca
+const FILTROS = {
+  todas:    ['Todas',    c => true],
+  ocupadas: ['Ocupadas', c => c.isOcup],
+  vazias:   ['Vazias',   c => !c.isOcup],
+  pagas:    ['Pagas',    c => c.isOcup && !!c.u.pago],
+  apagar:   ['A pagar',  c => c.isOcup && !c.u.pago]
+};
+let filtroSit = 'todas';
+function setFiltro(f){ confirmarCampoEmEdicao(); filtroSit = f; renderAll(); }
+function renderFiltros(calc){
+  const lista = Object.values(calc);
+  document.getElementById('filtrosSit').innerHTML = Object.entries(FILTROS).map(([id,[nome,fn]]) =>
+    `<button class="btn sm" aria-pressed="${id === filtroSit}" onclick="setFiltro('${id}')">${id === filtroSit ? '✓ ' : ''}${nome} (${lista.filter(fn).length})</button>`).join('');
+}
+
 function passaFiltro(num, nome){
   if(!filtroBusca) return true;
   return num.toLowerCase().includes(filtroBusca) || (nome||'').toLowerCase().includes(filtroBusca);
@@ -2595,6 +2977,7 @@ function passaFiltro(num, nome){
 // RENDERIZAÇÃO
 // ============================================================
 function renderAll(){
+  if(!dataLoaded) return; // sem leitura confirmada não há o que mostrar nem gravar
   // Sempre prepara o mês com todas as salas. Antes, ao abrir o app direto num
   // mês novo, o mês era criado SEM as salas e nenhum lançamento era gravado.
   garantirMes(curMonth);
@@ -2664,6 +3047,10 @@ function renderAll(){
     }
   }
 
+  renderFiltros(calc);
+  renderInicio(calc);
+  const filtrando = !!filtroBusca || filtroSit !== 'todas';
+
   let hCad='', hIptu='', hAgua='', hCeb='', hExt='', hCorr='', hRes='';
   let tLoc=0, tIptu=0, tAgua=0, tCeb=0, tExt=0, tGeral=0, tCorretagemTotal=0, tConsumoOcup=0;
   let salasComReajustePendente = 0;
@@ -2678,7 +3065,7 @@ function renderAll(){
     // Na aba Cadastro vale a situação ATUAL da sala, não a do mês em exibição
     const tagAtual = s.status === 'ocup' ? '<span class="tag ocup">Ocupada</span>' : '<span class="tag vazia">Vazia</span>';
     const nome = s.nome || '—';
-    const visivel = passaFiltro(num, nome);
+    const visivel = passaFiltro(num, nome) && FILTROS[filtroSit][1](calc[num]);
     if (visivel) visiveis++;
     const rowHidden = visivel ? '' : 'hidden-by-search ';
 
@@ -2739,11 +3126,11 @@ function renderAll(){
 
     hExt += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge}</td><td><input type="text" class="editable" style="width:100%;text-align:left;" value="${u.extra_desc||''}" placeholder="Ex: Manutenção" onchange="salvarUnit('${num}', 'extra_desc', this.value)" ${disableIfNotOcup}></td><td class="num"><input type="text" class="editable num" value="${brl(u.extra_valor)}" onchange="salvarUnit('${num}', 'extra_valor', this.value)" ${disableIfNotOcup}></td><td class="center"><input type="checkbox" ${extChk?'checked':''} onchange="salvarUnit('${num}', 'extra_cobrar', this.checked)" ${disableIfNotOcup}></td></tr>`;
 
-    let btnPago = isOcup ? `<button class="btn sm ${u.pago?'primary':''}" onclick="togglePago('${num}')">${u.pago?'✔ Pago':'Pendente'}</button>` : '—';
+    let btnPago = isOcup ? `<button class="btn sm ${u.pago?'primary':''}" onclick="togglePago('${num}')">${u.pago ? '✔ Pago' + (u.pagoEm ? ' ' + fmtData(u.pagoEm).slice(0,5) : '') : '○ A pagar'}</button>` : '—';
 
     hCorr += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge}</td><td class="num">${brl(loc)}</td><td class="num">${brl(valorCorretagem)}</td><td class="center">${btnPago}</td></tr>`;
 
-    if(isOcup) {
+    if(isOcup && visivel) { // os totais acompanham a busca e o filtro
       tLoc += loc; tIptu += valorIptu; tAgua += valorAgua; tCeb += valorCeb;
       tConsumoOcup += consumo;
       let valorExtra = extChk ? parseNum(u.extra_valor) : 0;
@@ -2759,12 +3146,12 @@ function renderAll(){
     const msg = '<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma sala cadastrada. Clique em "+ Nova Sala" para começar.</td></tr>';
     hCad=msg; hIptu=msg; hAgua=msg; hCeb=msg; hExt=msg; hCorr=msg; hRes=msg;
   } else if (visiveis === 0) {
-    const msg = '<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma sala encontrada para esta busca.</td></tr>';
+    const msg = '<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma sala neste filtro.</td></tr>';
     hCad=msg; hIptu=msg; hAgua=msg; hCeb=msg; hExt=msg; hCorr=msg; hRes=msg;
   }
 
   const searchCountEl = document.getElementById('searchCount');
-  searchCountEl.textContent = filtroBusca ? `${visiveis} de ${chaves.length} sala(s)` : '';
+  searchCountEl.textContent = filtrando ? `${visiveis} de ${chaves.length} sala(s)` : '';
 
   const bannerAlerta = document.getElementById('alertReajuste');
   if (salasComReajustePendente > 0) {
@@ -2800,11 +3187,11 @@ function renderAll(){
   document.querySelectorAll('#tblAgua .col-pct').forEach(el => {
     el.style.display = modoRateioAgua === 'linear' ? '' : 'none';
   });
-  document.querySelector('#tblCorretagem tfoot').innerHTML = `<tr class="total"><td colspan="3">TOTAL A PAGAR DE CORRETAGEM (Apenas aluguéis recebidos)</td><td class="num" style="color:var(--brand2); font-size:15px;">R$ ${brl(tCorretagemTotal)}</td><td></td></tr>`;
-  document.querySelector('#tblResumo tfoot').innerHTML = `<tr class="total"><td colspan="2">TOTAIS (SOMENTE OCUPADAS)</td><td class="num">${brl(tLoc)}</td><td class="num">${brl(tIptu)}</td><td class="num">${brl(tConsumoOcup/100)}</td><td class="num">${brl(tAgua)}</td><td class="num">${brl(tCeb)}</td><td class="num">${brl(tExt)}</td><td class="num" style="color:var(--brand); font-size:15px;">R$ ${brl(tGeral)}</td><td></td></tr>`;
+  document.querySelector('#tblCorretagem tfoot').innerHTML = `<tr class="total"><td colspan="3">TOTAL A PAGAR DE CORRETAGEM (${filtrando ? 'só salas filtradas e recebidas' : 'Apenas aluguéis recebidos'})</td><td class="num" style="color:var(--brand2); font-size:15px;">R$ ${brl(tCorretagemTotal)}</td><td></td></tr>`;
+  document.querySelector('#tblResumo tfoot').innerHTML = `<tr class="total"><td colspan="2">${filtrando ? 'TOTAIS (SÓ AS SALAS FILTRADAS)' : 'TOTAIS (SOMENTE OCUPADAS)'}</td><td class="num">${brl(tLoc)}</td><td class="num">${brl(tIptu)}</td><td class="num">${brl(tConsumoOcup/100)}</td><td class="num">${brl(tAgua)}</td><td class="num">${brl(tCeb)}</td><td class="num">${brl(tExt)}</td><td class="num" style="color:var(--brand); font-size:15px;">R$ ${brl(tGeral)}</td><td></td></tr>`;
 }
 
-carregarDaNuvem();
+iniciarApp();
 </script>
 </body>
 </html>
