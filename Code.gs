@@ -1,7 +1,7 @@
 // Locações V8 — Code.gs
 // Cole este arquivo inteiro no Apps Script, no lugar do anterior.
 // A senha NÃO fica aqui: fica em Configurações do projeto > Propriedades do script,
-// com o nome SENHA (mínimo de 8 caracteres).
+// com o nome SENHA (mínimo de 6 caracteres).
 
 const VERSAO_API = 8;
 const ABA = 'Registros';
@@ -12,7 +12,8 @@ const COLS = ['tipo', 'mes', 'sala', 'inquilino', 'valor', 'situacao', 'JSON'];
 const PREFIXO_COPIA = 'Copia ';
 const MAX_COPIAS = 15;
 const MAX_CELULA = 49000;
-const MAX_FALHAS = 30;
+const MIN_SENHA = 6;
+const MAX_FALHAS = 10;                // tentativas erradas a cada 10 minutos
 
 
 // Sem senha, só diz que está no ar. O campo "erro" é mostrado pelo app antigo (V7).
@@ -59,8 +60,8 @@ function comTrava(fn) {
 
 function conferirSenha(senha) {
   const certa = String(PropertiesService.getScriptProperties().getProperty('SENHA') || '').trim();
-  if (certa.length < 8) {
-    return { ok: false, codigo: 'semSenha', erro: 'Cadastre a propriedade SENHA (mínimo de 8 caracteres) em Configurações do projeto > Propriedades do script.' };
+  if (certa.length < MIN_SENHA) {
+    return { ok: false, codigo: 'semSenha', erro: 'Cadastre a propriedade SENHA (mínimo de 6 caracteres) em Configurações do projeto > Propriedades do script.' };
   }
   const cache = CacheService.getScriptCache();
   const falhas = Number(cache.get('falhas')) || 0;
@@ -68,7 +69,7 @@ function conferirSenha(senha) {
     return { ok: false, codigo: 'bloqueado', erro: 'Muitas tentativas com senha errada. Aguarde 10 minutos.' };
   }
   if (String(senha || '') !== certa) {
-    cache.put('falhas', String(falhas + 1), 600);
+    comTrava(function () { cache.put('falhas', String((Number(cache.get('falhas')) || 0) + 1), 600); });
     Utilities.sleep(700);
     return { ok: false, codigo: 'senha', erro: 'Senha incorreta.' };
   }
@@ -78,7 +79,7 @@ function conferirSenha(senha) {
 
 function trocarSenha(nova) {
   nova = String(nova || '').trim();
-  if (nova.length < 8) return { ok: false, erro: 'A nova senha precisa ter pelo menos 8 caracteres.' };
+  if (nova.length < MIN_SENHA) return { ok: false, erro: 'A nova senha precisa ter pelo menos 6 caracteres.' };
   PropertiesService.getScriptProperties().setProperty('SENHA', nova);
   return { ok: true };
 }
