@@ -364,6 +364,27 @@
   .barra{height:16px;border:2px solid var(--brand2);border-radius:3px;min-width:4px;overflow:hidden;}
   .barra i{display:block;height:100%;background:var(--brand2);}
   .barra.sem{border-style:dashed;border-color:var(--muted);}
+  /* ===== V8.3: topo compacto ===== */
+  @media (max-width:720px){
+    header{padding:7px 10px;gap:6px 5px;}
+    header h1{font-size:16px;flex:1;white-space:nowrap;}
+    .month-nav{padding:2px 4px;gap:2px;} .month-nav .mlabel{min-width:76px;font-size:13px;letter-spacing:0;}
+    header .month-nav .btn.sm{min-height:34px;min-width:38px;}
+    #statusNuvem{flex:0 1 auto;margin:0;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .escuro{flex:1 1 150px;min-width:0;font-size:0;gap:6px;} .escuro label,.escuro output{font-size:12.5px;} .escuro label{max-width:20px;overflow:hidden;} .escuro input{height:34px;min-width:60px;}
+    header > .btn.sm{flex:1 1 34px;min-width:0;padding:4px 1px;min-height:38px;text-align:center;justify-content:center;}
+    header > .btn.so-icone{font-size:0;} header > .btn.so-icone::before{content:attr(data-ic);font-size:14px;}
+    .tab{padding:8px 11px 7px;}
+  }
+  @media (min-width:721px){
+    header{padding:5px 16px;gap:5px 6px;}
+    header h1{font-size:16px;white-space:nowrap;}
+    header .btn.sm{padding:3px 8px;min-height:28px;}
+    .month-nav{padding:2px 5px;gap:4px;} .month-nav .mlabel{font-size:13.5px;min-width:84px;letter-spacing:0;}
+    .escuro{flex:0 1 150px;min-width:130px;gap:6px;font-size:12px;} .escuro label{width:17px;overflow:hidden;} .escuro input{min-width:50px;height:24px;} .escuro output{min-width:32px;}
+    .tab{padding:5px 12px 4px;font-size:12.5px;}
+    main{padding-top:10px;} .search-bar{margin-bottom:8px;} .search-bar input{padding-top:6px;padding-bottom:6px;}
+  }
 </style>
 </head>
 <body>
@@ -398,8 +419,8 @@
   <button class="btn sm ghost" onclick="proximoEstilo()" title="Trocar o visual">🎨</button>
   <button class="btn sm ghost" onclick="toggleTheme()" title="Dia / noite">🌓</button>
   <button class="btn sm ghost" id="btnPriv" onclick="mudarCfg({privado:!cfg.privado})" title="Esmaecer os dados (atalho P)" aria-pressed="false">👁</button>
-  <button class="btn sm ghost" onclick="exportarExcel()">📊 Excel</button>
-  <button class="btn sm ghost" onclick="fazerBackup()">💾 Backup</button>
+  <button class="btn sm ghost so-icone" data-ic="📊" title="Exportar para Excel" aria-label="Exportar para Excel" onclick="exportarExcel()">📊 Excel</button>
+  <button class="btn sm ghost so-icone" data-ic="💾" title="Baixar backup" aria-label="Baixar backup" onclick="fazerBackup()">💾 Backup</button>
   <button class="btn sm ghost" onclick="sair()" title="Saída de segurança (ESC duas vezes)">Sair</button>
 </header>
 
@@ -1017,6 +1038,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxXNY_Ua-kQB5KcONNZ9gyc
 // ============================================================
 // Versão exibida no app e nos relatórios. Altere aqui a cada nova entrega.
 // HISTÓRICO
+//   V8.3.0 (02/01/2027) topo mais baixo: botões menores e régua de escurecer mais curta, em uma linha só.
 //   V8.2.0 (02/01/2027) aviso de reajuste em coluna própria em todas as abas; botões de ação em uma
 //                       linha só; tabelas mais limpas.
 //   V8.1.0 (31/12/2026) régua de escurecer a tela no topo, visível em todas as abas.
@@ -1025,7 +1047,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxXNY_Ua-kQB5KcONNZ9gyc
 //                       sobreposição entre aparelhos; cópia diária; abas Início e Config.; padrão visual;
 //                       painel com pagamentos a partir de 01/2027.
 //   V7.5   (01/12/2026) versão anterior.
-const VERSAO_APP = 'V8.2.0';
+const VERSAO_APP = 'V8.3.0';
 const VERSAO_DATA = '02/01/2027';
 (function(){
   const el = document.getElementById('versaoApp');
