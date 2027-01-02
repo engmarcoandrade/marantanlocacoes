@@ -334,6 +334,33 @@
     main{padding:10px 8px 60px;} .card{padding:12px;} .escuro{flex-basis:100%;max-width:none;margin:0;} .escuro input{height:40px;}
     .global-input{display:block;} .grid2{grid-template-columns:1fr;} .grid2 .fld{grid-column:1 !important;}
   }
+  /* ===== V8.2: tabelas, coluna Reajuste e botões de ação ===== */
+  main{max-width:1480px;}
+  .card-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .card-topo h2{margin:0;}
+  td.num,th.num,.editable{font-family:inherit;font-variant-numeric:tabular-nums;}
+  td.num{font-size:13.5px;white-space:nowrap;}
+  td{vertical-align:middle;}
+  td .btn{white-space:nowrap;}
+  td:first-child{min-width:84px;}
+  tbody tr:hover td{background:var(--paper);}
+  tr.needs-reajuste td,tr.reajuste-proximo td{background-color:transparent !important;color:var(--ink) !important;border-bottom-color:var(--line) !important;}
+  tbody tr:is(.needs-reajuste,.reajuste-proximo):hover td{background-color:var(--paper) !important;}
+  tr.needs-reajuste td:first-child{border-left-width:4px;}
+  tr.reajuste-proximo td:first-child{border-left-width:4px;}
+  .global-input{padding:9px 14px;margin:8px 8px 12px 0;min-height:54px;vertical-align:top;}
+  .col-reaj{width:1%;white-space:nowrap;}
+  .badge-reajuste,.badge-reajuste-proximo{margin-left:0;padding:4px 9px;border-radius:6px;font-size:11.5px;text-transform:none;white-space:nowrap;border:2px solid #1e293b;}
+  .badge-reajuste{background:#1e293b;color:#fff;}
+  .badge-reajuste-proximo{background:transparent;color:var(--ink);border:2px dashed var(--brand2);}
+  [data-theme="dark"] .badge-reajuste{background:#e2e8f0;border-color:#e2e8f0;color:#0f172a;}
+  .btn.reaj-vencido,html:not([data-theme="dark"]) .btn.reaj-vencido{background:#1e293b;border:2px solid #1e293b;color:#fff !important;font-weight:600;}
+  [data-theme="dark"] .btn.reaj-vencido{background:#e2e8f0;border-color:#e2e8f0;color:#0f172a !important;}
+  .btn.reaj-proximo{border:2px dashed var(--brand2);font-weight:600;}
+  .acoes{display:flex;gap:6px;flex-wrap:nowrap;align-items:center;}
+  .col-acoes{width:1%;}
+  .base-reaj{display:block;color:var(--muted);font-size:11.5px;white-space:nowrap;}
+
   .barra{height:16px;border:2px solid var(--brand2);border-radius:3px;min-width:4px;overflow:hidden;}
   .barra i{display:block;height:100%;background:var(--brand2);}
   .barra.sem{border-style:dashed;border-color:var(--muted);}
@@ -408,14 +435,14 @@
 
   <section class="panel" id="panel-cad">
     <div class="card">
-      <h2>Cadastro Fixo das Salas</h2>
-      <button class="btn primary" onclick="openSala()">+ Nova Sala</button>
+      <div class="card-topo"><h2>Cadastro Fixo das Salas</h2>
+        <button class="btn primary" onclick="openSala()">+ Nova Sala</button></div>
       <div style="overflow-x:auto;">
         <table id="tblSalas">
           <thead><tr>
-            <th>Sala</th><th>Status</th><th>Inquilino</th>
-            <th>Contrato / Base Reajuste</th>
-            <th class="num">Locação (R$)</th><th class="num">IPTU (R$)</th><th>Ações</th>
+            <th>Sala</th><th>Status</th><th>Inquilino</th><th class="col-reaj">Reajuste</th>
+            <th>Contrato</th>
+            <th class="num">Locação (R$)</th><th class="num">IPTU (R$)</th><th class="col-acoes">Ações</th>
           </tr></thead>
           <tbody></tbody>
         </table>
@@ -429,7 +456,7 @@
       <div style="overflow-x:auto;">
         <table id="tblIptu">
           <thead><tr>
-            <th>Sala</th><th>Inquilino</th><th class="num">IPTU Anual</th><th class="num">Valor Mensal</th><th class="center">Cobrar neste mês?</th>
+            <th>Sala</th><th>Inquilino</th><th class="col-reaj">Reajuste</th><th class="num">IPTU Anual</th><th class="num">Valor Mensal</th><th class="center">Cobrar neste mês?</th>
           </tr></thead>
           <tbody></tbody>
         </table>
@@ -445,7 +472,7 @@
         <input type="text" class="editable num" id="inpCaesbTotal" onchange="salvarGlobal('caesb', this.value)">
       </div>
 
-      <div class="global-input" style="display:flex;align-items:center;gap:14px;">
+      <div class="global-input" style="display:inline-flex;align-items:center;gap:14px;">
         <label style="margin-right:0;">Modo de Rateio:</label>
         <select id="selModoRateioAgua" onchange="salvarModoRateioAgua(this.value)" style="padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-family:var(--sans);font-size:13.5px;">
           <option value="consumo">Por Consumo (leitura individual)</option>
@@ -471,7 +498,7 @@
       <div style="overflow-x:auto;">
         <table id="tblAgua">
           <thead><tr>
-            <th>Sala</th><th>Inquilino</th><th class="num">Leitura Ant.</th><th class="num">Leitura Atual</th><th class="num">Consumo</th><th class="num col-pct">% Rateio</th><th class="num">Rateio (R$)</th><th class="center">Cobrar neste mês?</th>
+            <th>Sala</th><th>Inquilino</th><th class="col-reaj">Reajuste</th><th class="num">Leitura Ant.</th><th class="num">Leitura Atual</th><th class="num">Consumo</th><th class="num col-pct">% Rateio</th><th class="num">Rateio (R$)</th><th class="center">Cobrar neste mês?</th>
           </tr></thead>
           <tbody></tbody>
           <tfoot></tfoot>
@@ -504,7 +531,7 @@
       <div id="cebInfo" style="margin-bottom: 10px; font-size: 13.5px; color: var(--brand);"></div>
       <div style="overflow-x:auto;">
         <table id="tblEnergia">
-          <thead><tr><th>Sala</th><th>Inquilino</th><th>Status</th><th class="num">Rateio (R$)</th><th class="center">Cobrar neste mês?</th></tr></thead>
+          <thead><tr><th>Sala</th><th>Inquilino</th><th class="col-reaj">Reajuste</th><th>Status</th><th class="num">Rateio (R$)</th><th class="center">Cobrar neste mês?</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -531,7 +558,7 @@
       <div style="overflow-x:auto;">
         <table id="tblExtra">
           <thead><tr>
-            <th>Sala</th><th>Inquilino</th><th>Descrição</th><th class="num">Valor Avulso (R$)</th><th class="center">Cobrar neste mês?</th>
+            <th>Sala</th><th>Inquilino</th><th class="col-reaj">Reajuste</th><th>Descrição</th><th class="num">Valor Avulso (R$)</th><th class="center">Cobrar neste mês?</th>
           </tr></thead>
           <tbody></tbody>
         </table>
@@ -550,7 +577,7 @@
       <div style="overflow-x:auto;">
         <table id="tblCorretagem">
           <thead><tr>
-            <th>Sala</th><th>Inquilino</th><th class="num">Locação (Bruta)</th><th class="num">Valor Corretagem</th><th class="center">Status do Aluguel</th>
+            <th>Sala</th><th>Inquilino</th><th class="col-reaj">Reajuste</th><th class="num">Locação (Bruta)</th><th class="num">Valor Corretagem</th><th class="center">Status do Aluguel</th>
           </tr></thead>
           <tbody></tbody>
           <tfoot></tfoot>
@@ -565,7 +592,7 @@
       <div style="overflow-x:auto;">
         <table id="tblResumo">
           <thead><tr>
-            <th>Sala</th><th>Inquilino</th>
+            <th>Sala</th><th>Inquilino</th><th class="col-reaj">Reajuste</th>
             <th class="num">Locação</th><th class="num">IPTU</th><th class="num">Consumo (m³)</th><th class="num">Água</th><th class="num">Energia</th><th class="num">Extras</th>
             <th class="num">TOTAL</th><th class="center">Pagamento</th>
           </tr></thead>
@@ -990,14 +1017,16 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxXNY_Ua-kQB5KcONNZ9gyc
 // ============================================================
 // Versão exibida no app e nos relatórios. Altere aqui a cada nova entrega.
 // HISTÓRICO
+//   V8.2.0 (02/01/2027) aviso de reajuste em coluna própria em todas as abas; botões de ação em uma
+//                       linha só; tabelas mais limpas.
 //   V8.1.0 (31/12/2026) régua de escurecer a tela no topo, visível em todas as abas.
 //   V8.0.0 (31/12/2026) senha conferida na planilha; gravação só depois de leitura confirmada;
 //                       um registro por linha (fim do limite de 50.000 caracteres); revisão contra
 //                       sobreposição entre aparelhos; cópia diária; abas Início e Config.; padrão visual;
 //                       painel com pagamentos a partir de 01/2027.
 //   V7.5   (01/12/2026) versão anterior.
-const VERSAO_APP = 'V8.1.0';
-const VERSAO_DATA = '31/12/2026';
+const VERSAO_APP = 'V8.2.0';
+const VERSAO_DATA = '02/01/2027';
 (function(){
   const el = document.getElementById('versaoApp');
   if(el){ el.textContent = VERSAO_APP; el.title = `Versão ${VERSAO_APP} — ${VERSAO_DATA}`; }
@@ -3081,16 +3110,14 @@ function renderAll(){
 
     if (isOcup && needsReajuste) {
       classVazia = (rowHidden + 'needs-reajuste').trim();
-      badgeReajuste = '<span class="badge-reajuste" title="Mais de 1 ano sem reajuste">⚠️ Reajustar</span>';
+      badgeReajuste = '<span class="badge-reajuste" title="Mais de 1 ano sem reajuste">⚠ Reajustar</span>';
       salasComReajustePendente++;
     } else if (isOcup && reajustePróximo) {
       classVazia = (rowHidden + 'reajuste-proximo').trim();
-      badgeReajuste = '<span class="badge-reajuste-proximo" title="Completa 1 ano no próximo mês">🔔 Reajuste em 1 mês</span>';
+      badgeReajuste = '<span class="badge-reajuste-proximo" title="Completa 1 ano no próximo mês">🔔 Em 1 mês</span>';
       salasComReajustePróximo++;
     }
     const classAttr = classVazia ? `class="${classVazia}"` : '';
-
-    const nomeComBadge = nome + badgeReajuste;
 
     // Nas abas mensais o nome exibido é o do inquilino DAQUELE mês,
     // não o atual — senão o histórico de boletos ficaria reescrito.
@@ -3099,7 +3126,8 @@ function renderAll(){
     const marcaHist = ehHistorico
       ? ` <span class="badge-hist" title="Inquilino que ocupava a sala nesta competência. Atualmente: ${escapeHtml(nome)}">🕐 histórico</span>`
       : '';
-    const nomeMesComBadge = escapeHtml(nomeDoMes) + marcaHist + (ehHistorico ? '' : badgeReajuste);
+    const nomeMesComBadge = escapeHtml(nomeDoMes) + marcaHist;
+    const tdReajuste = `<td class="col-reaj">${ehHistorico ? '' : badgeReajuste}</td>`;
     const disableIfNotOcup = isOcup ? '' : 'disabled';
 
     const iptuChk = u.iptu_cobrar !== false;
@@ -3113,29 +3141,29 @@ function renderAll(){
     const qtdCtr = Array.isArray(s.contratos) ? s.contratos.length : 0;
 
     const btnReajustar = (isOcup && (needsReajuste || reajustePróximo))
-      ? `<button class="btn sm" style="color:var(--ok);border-color:var(--ok);" onclick="abrirReajuste('${num}')" title="Calcula e aplica o reajuste no valor do aluguel">📈 Aplicar Reajuste</button> `
+      ? `<button class="btn sm ${needsReajuste ? 'reaj-vencido' : 'reaj-proximo'}" onclick="abrirReajuste('${num}')" title="${needsReajuste ? 'Um ano ou mais sem reajuste.' : 'Completa 1 ano no próximo mês.'} Clique para calcular e aplicar no valor do aluguel">${needsReajuste ? '⚠ Aplicar reajuste' : '🔔 Em 1 mês · aplicar'}</button>`
       : '';
 
-    hCad += `<tr ${classAttr}><td><b>${num}</b></td><td>${tagAtual}</td><td>${nomeComBadge}</td><td>${txtInicio} <span style="color:var(--muted);font-size:11px"> (Base: ${txtReajuste})</span></td><td class="num">${brl(s.loc)}</td><td class="num">${brl(s.iptu)}</td><td>${btnReajustar}<button class="btn sm" onclick="abrirContratos('${num}')" title="Contratos em PDF desta sala">📄 Contratos${qtdCtr ? `<span class="badge-ctr">${qtdCtr}</span>` : ''}</button> <button class="btn sm" onclick="openSala('${num}')">Editar</button> <button class="btn sm ghost" style="color:var(--danger); border-color:var(--danger);" onclick="excluirSala('${num}')">Excluir</button></td></tr>`;
+    hCad += `<tr ${classAttr}><td><b>${num}</b></td><td>${tagAtual}</td><td>${escapeHtml(nome)}</td><td class="col-reaj">${btnReajustar}</td><td>${txtInicio}<span class="base-reaj">Base: ${txtReajuste}</span></td><td class="num">${brl(s.loc)}</td><td class="num">${brl(s.iptu)}</td><td class="col-acoes"><div class="acoes"><button class="btn sm" onclick="abrirContratos('${num}')" title="Contratos em PDF desta sala">📄 Contratos${qtdCtr ? `<span class="badge-ctr">${qtdCtr}</span>` : ''}</button> <button class="btn sm" onclick="openSala('${num}')">Editar</button> <button class="btn sm" onclick="excluirSala('${num}')">🗑 Excluir</button></div></td></tr>`;
 
-    hIptu += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge}</td><td class="num">${brl(s.iptu)}</td><td class="num">${brl(s.iptu/12)}</td><td class="center"><input type="checkbox" ${iptuChk?'checked':''} onchange="salvarUnit('${num}', 'iptu_cobrar', this.checked)" ${disableIfNotOcup}></td></tr>`;
+    hIptu += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge}</td>${tdReajuste}<td class="num">${brl(s.iptu)}</td><td class="num">${brl(s.iptu/12)}</td><td class="center"><input type="checkbox" ${iptuChk?'checked':''} onchange="salvarUnit('${num}', 'iptu_cobrar', this.checked)" ${disableIfNotOcup}></td></tr>`;
 
     const cAgua = calc[num] || {};
     const aguaAtiva = aguaChk && (modoRateioAgua !== 'linear' || isOcup || !vaziaForaDoLinear(curMonth)); // sala vazia fora do rateio linear
     const pctCell = `<input type="text" class="editable num pct-input ${cAgua.pctAuto ? 'auto' : ''}" value="${cAgua.pctAuto ? brl(cAgua.pctAgua) : brl(parseNum(u.agua_pct))}" title="${usarValorAgua ? 'Calculado a partir do valor em R$. Digitar um percentual aqui volta ao rateio por percentual.' : (cAgua.pctAuto ? 'Calculado automaticamente (divisão igualitária). Digite um valor para personalizar.' : 'Percentual definido manualmente')}" onchange="salvarUnit('${num}', 'agua_pct', this.value)" ${aguaAtiva ? '' : 'disabled'}>`;
 
-    hAgua += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge}</td><td class="num">${lAnt}</td><td class="num"><input type="number" class="editable num" value="${u.agua_leitura!==undefined?u.agua_leitura:''}" onchange="salvarUnit('${num}', 'agua_leitura', this.value)" ${disableIfNotOcup}></td><td class="num"><b>${consumo}</b></td><td class="num col-pct">${pctCell}</td><td class="num">${modoRateioAgua === 'linear'
+    hAgua += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge}</td>${tdReajuste}<td class="num">${lAnt}</td><td class="num"><input type="number" class="editable num" value="${u.agua_leitura!==undefined?u.agua_leitura:''}" onchange="salvarUnit('${num}', 'agua_leitura', this.value)" ${disableIfNotOcup}></td><td class="num"><b>${consumo}</b></td><td class="num col-pct">${pctCell}</td><td class="num">${modoRateioAgua === 'linear'
       ? `<span style="white-space:nowrap">R$ <input type="text" class="editable num" style="width:95px;${usarValorAgua ? 'font-weight:700;' : ''}" value="${brl(aguaAtiva ? valorAgua : 0)}" title="Ajuste o valor desta sala. O total da fatura passa a ser a soma das salas." onchange="salvarValorAgua('${num}', this.value)" ${aguaAtiva ? '' : 'disabled'}></span>`
       : `R$ ${brl(aguaAtiva ? valorAgua : 0)}`}</td><td class="center"><input type="checkbox" ${aguaChk?'checked':''} onchange="salvarUnit('${num}', 'agua_cobrar', this.checked)" ${disableIfNotOcup}></td></tr>`;
 
     let cebBase = isOcup && salasParaRateioCeb > 0 ? mDados.globais.ceb / salasParaRateioCeb : 0;
-    hCeb += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge}</td><td>${tag}</td><td class="num">R$ ${brl(cebChk ? cebBase : 0)}</td><td class="center"><input type="checkbox" ${cebChk?'checked':''} onchange="salvarUnit('${num}', 'ceb_cobrar', this.checked)" ${disableIfNotOcup}></td></tr>`;
+    hCeb += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge}</td>${tdReajuste}<td>${tag}</td><td class="num">R$ ${brl(cebChk ? cebBase : 0)}</td><td class="center"><input type="checkbox" ${cebChk?'checked':''} onchange="salvarUnit('${num}', 'ceb_cobrar', this.checked)" ${disableIfNotOcup}></td></tr>`;
 
-    hExt += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge}</td><td><input type="text" class="editable" style="width:100%;text-align:left;" value="${u.extra_desc||''}" placeholder="Ex: Manutenção" onchange="salvarUnit('${num}', 'extra_desc', this.value)" ${disableIfNotOcup}></td><td class="num"><input type="text" class="editable num" value="${brl(u.extra_valor)}" onchange="salvarUnit('${num}', 'extra_valor', this.value)" ${disableIfNotOcup}></td><td class="center"><input type="checkbox" ${extChk?'checked':''} onchange="salvarUnit('${num}', 'extra_cobrar', this.checked)" ${disableIfNotOcup}></td></tr>`;
+    hExt += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge}</td>${tdReajuste}<td><input type="text" class="editable" style="width:100%;text-align:left;" value="${u.extra_desc||''}" placeholder="Ex: Manutenção" onchange="salvarUnit('${num}', 'extra_desc', this.value)" ${disableIfNotOcup}></td><td class="num"><input type="text" class="editable num" value="${brl(u.extra_valor)}" onchange="salvarUnit('${num}', 'extra_valor', this.value)" ${disableIfNotOcup}></td><td class="center"><input type="checkbox" ${extChk?'checked':''} onchange="salvarUnit('${num}', 'extra_cobrar', this.checked)" ${disableIfNotOcup}></td></tr>`;
 
     let btnPago = isOcup ? `<button class="btn sm ${u.pago?'primary':''}" onclick="togglePago('${num}')">${u.pago ? '✔ Pago' + (u.pagoEm ? ' ' + fmtData(u.pagoEm).slice(0,5) : '') : '○ A pagar'}</button>` : '—';
 
-    hCorr += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge}</td><td class="num">${brl(loc)}</td><td class="num">${brl(valorCorretagem)}</td><td class="center">${btnPago}</td></tr>`;
+    hCorr += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge}</td>${tdReajuste}<td class="num">${brl(loc)}</td><td class="num">${brl(valorCorretagem)}</td><td class="center">${btnPago}</td></tr>`;
 
     if(isOcup && visivel) { // os totais acompanham a busca e o filtro
       tLoc += loc; tIptu += valorIptu; tAgua += valorAgua; tCeb += valorCeb;
@@ -3146,14 +3174,14 @@ function renderAll(){
       if(u.pago) tCorretagemTotal += valorCorretagem;
     }
 
-    hRes += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge} <button class="btn sm ghost" style="padding:1px 6px;font-size:11px;" title="Corrigir o inquilino desta competência" onclick="ajustarInquilinoMes('${num}')">✏️</button></td><td class="num">${brl(loc)}</td><td class="num">${brl(valorIptu)}</td><td class="num">${isOcup ? brl(consumo/100) : '—'}</td><td class="num">${brl(valorAgua)}</td><td class="num">${brl(valorCeb)}</td><td class="num">${brl(extChk ? u.extra_valor : 0)}</td><td class="num"><b>R$ ${brl(total)}</b></td><td class="center">${btnPago}</td></tr>`;
+    hRes += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge} <button class="btn sm ghost" style="padding:1px 6px;font-size:11px;" title="Corrigir o inquilino desta competência" onclick="ajustarInquilinoMes('${num}')">✏️</button></td>${tdReajuste}<td class="num">${brl(loc)}</td><td class="num">${brl(valorIptu)}</td><td class="num">${isOcup ? brl(consumo/100) : '—'}</td><td class="num">${brl(valorAgua)}</td><td class="num">${brl(valorCeb)}</td><td class="num">${brl(extChk ? u.extra_valor : 0)}</td><td class="num"><b>R$ ${brl(total)}</b></td><td class="center">${btnPago}</td></tr>`;
   });
 
   if(chaves.length===0){
-    const msg = '<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma sala cadastrada. Clique em "+ Nova Sala" para começar.</td></tr>';
+    const msg = '<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma sala cadastrada. Clique em "+ Nova Sala" para começar.</td></tr>';
     hCad=msg; hIptu=msg; hAgua=msg; hCeb=msg; hExt=msg; hCorr=msg; hRes=msg;
   } else if (visiveis === 0) {
-    const msg = '<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma sala neste filtro.</td></tr>';
+    const msg = '<tr><td colspan="12" style="text-align:center;color:var(--muted);padding:20px;">Nenhuma sala neste filtro.</td></tr>';
     hCad=msg; hIptu=msg; hAgua=msg; hCeb=msg; hExt=msg; hCorr=msg; hRes=msg;
   }
 
@@ -3188,14 +3216,14 @@ function renderAll(){
   document.querySelector('#tblResumo tbody').innerHTML = hRes;
 
   const modoLabel = modoRateioAgua === 'linear' ? 'LINEAR' : 'POR CONSUMO';
-  document.querySelector('#tblAgua tfoot').innerHTML = `<tr class="total"><td colspan="4">TOTAIS DA COMPETÊNCIA (Modo: ${modoLabel})</td><td class="num">${totConsumo}</td><td class="num col-pct">${brl(modoRateioAgua === 'linear' && (usarValorAgua || !usarPctAgua) ? (salasParaRateioAgua > 0 && mDados.globais.caesb > 0 ? 100 : 0) : totPctAgua)}%</td><td class="num">R$ ${brl(mDados.globais.caesb)}</td><td></td></tr>`;
+  document.querySelector('#tblAgua tfoot').innerHTML = `<tr class="total"><td colspan="5">TOTAIS DA COMPETÊNCIA (Modo: ${modoLabel})</td><td class="num">${totConsumo}</td><td class="num col-pct">${brl(modoRateioAgua === 'linear' && (usarValorAgua || !usarPctAgua) ? (salasParaRateioAgua > 0 && mDados.globais.caesb > 0 ? 100 : 0) : totPctAgua)}%</td><td class="num">R$ ${brl(mDados.globais.caesb)}</td><td></td></tr>`;
 
   // A coluna de percentual só faz sentido no modo linear
   document.querySelectorAll('#tblAgua .col-pct').forEach(el => {
     el.style.display = modoRateioAgua === 'linear' ? '' : 'none';
   });
-  document.querySelector('#tblCorretagem tfoot').innerHTML = `<tr class="total"><td colspan="3">TOTAL A PAGAR DE CORRETAGEM (${filtrando ? 'só salas filtradas e recebidas' : 'Apenas aluguéis recebidos'})</td><td class="num" style="color:var(--brand2); font-size:15px;">R$ ${brl(tCorretagemTotal)}</td><td></td></tr>`;
-  document.querySelector('#tblResumo tfoot').innerHTML = `<tr class="total"><td colspan="2">${filtrando ? 'TOTAIS (SÓ AS SALAS FILTRADAS)' : 'TOTAIS (SOMENTE OCUPADAS)'}</td><td class="num">${brl(tLoc)}</td><td class="num">${brl(tIptu)}</td><td class="num">${brl(tConsumoOcup/100)}</td><td class="num">${brl(tAgua)}</td><td class="num">${brl(tCeb)}</td><td class="num">${brl(tExt)}</td><td class="num" style="color:var(--brand); font-size:15px;">R$ ${brl(tGeral)}</td><td></td></tr>`;
+  document.querySelector('#tblCorretagem tfoot').innerHTML = `<tr class="total"><td colspan="4">TOTAL A PAGAR DE CORRETAGEM (${filtrando ? 'só salas filtradas e recebidas' : 'Apenas aluguéis recebidos'})</td><td class="num" style="color:var(--brand2); font-size:15px;">R$ ${brl(tCorretagemTotal)}</td><td></td></tr>`;
+  document.querySelector('#tblResumo tfoot').innerHTML = `<tr class="total"><td colspan="3">${filtrando ? 'TOTAIS (SÓ AS SALAS FILTRADAS)' : 'TOTAIS (SOMENTE OCUPADAS)'}</td><td class="num">${brl(tLoc)}</td><td class="num">${brl(tIptu)}</td><td class="num">${brl(tConsumoOcup/100)}</td><td class="num">${brl(tAgua)}</td><td class="num">${brl(tCeb)}</td><td class="num">${brl(tExt)}</td><td class="num" style="color:var(--brand); font-size:15px;">R$ ${brl(tGeral)}</td><td></td></tr>`;
 }
 
 iniciarApp();
