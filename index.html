@@ -463,7 +463,7 @@
           <thead><tr>
             <th>Sala</th><th>Status</th><th>Inquilino</th><th class="col-reaj">Reajuste</th>
             <th>Contrato</th>
-            <th class="num">Locação (R$)</th><th class="num">IPTU (R$)</th><th class="col-acoes">Ações</th>
+            <th class="num">Locação (R$)</th><th class="num">IPTU (R$)</th><th class="num">Inscrição IPTU</th><th class="col-acoes">Ações</th>
           </tr></thead>
           <tbody></tbody>
         </table>
@@ -668,7 +668,8 @@
 
       <div class="fld"><label>Locação Mensal (R$)</label><input class="num" id="sLoc" placeholder="800,00"></div>
       <div class="fld"><label>IPTU ANUAL (R$)</label><input class="num" id="sIptu" placeholder="536,00"></div>
-      <div class="fld" style="grid-column:1/3"><label>Leitura Água INICIAL</label><input class="num" id="sLeit" placeholder="0"></div>
+      <div class="fld"><label>Inscrição do IPTU (GDF)</label><input id="sInscricao" placeholder="Ex: 12345678" maxlength="20" autocomplete="off"></div>
+      <div class="fld"><label>Leitura Água INICIAL</label><input class="num" id="sLeit" placeholder="0"></div>
     </div>
   </div>
   <div class="dlg-foot">
@@ -1038,6 +1039,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxXNY_Ua-kQB5KcONNZ9gyc
 // ============================================================
 // Versão exibida no app e nos relatórios. Altere aqui a cada nova entrega.
 // HISTÓRICO
+//   V8.4.0 (02/01/2027) inscrição do IPTU no cadastro de cada sala.
 //   V8.3.0 (02/01/2027) topo mais baixo: botões menores e régua de escurecer mais curta, em uma linha só.
 //   V8.2.0 (02/01/2027) aviso de reajuste em coluna própria em todas as abas; botões de ação em uma
 //                       linha só; tabelas mais limpas.
@@ -1047,7 +1049,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxXNY_Ua-kQB5KcONNZ9gyc
 //                       sobreposição entre aparelhos; cópia diária; abas Início e Config.; padrão visual;
 //                       painel com pagamentos a partir de 01/2027.
 //   V7.5   (01/12/2026) versão anterior.
-const VERSAO_APP = 'V8.3.0';
+const VERSAO_APP = 'V8.4.0';
 const VERSAO_DATA = '02/01/2027';
 (function(){
   const el = document.getElementById('versaoApp');
@@ -2448,6 +2450,7 @@ function openSala(k){
   sNum.value = k || ''; sNum.disabled = !!k;
   sStatus.value = s.status; sNome.value = s.nome || '';
   sLoc.value = brl(s.loc); sIptu.value = brl(s.iptu); sLeit.value = s.leit || 0;
+  document.getElementById('sInscricao').value = s.inscricaoIptu || '';
 
   document.getElementById('sInicio').value = s.dataInicio || '';
   document.getElementById('sReajuste').value = s.ultimoReajuste || '';
@@ -2488,6 +2491,7 @@ function salvarNovaSala(){
     nome: sStatus.value === 'vazia' ? 'VAZIA' : sNome.value.trim(),
     loc: parseNum(sLoc.value),
     iptu: parseNum(sIptu.value),
+    inscricaoIptu: document.getElementById('sInscricao').value.replace(/[^0-9a-z]/gi, '').toUpperCase(), // texto: pode terminar em X
     leit: leituraInicial,
     dataInicio: document.getElementById('sInicio').value,
     ultimoReajuste: document.getElementById('sReajuste').value,
@@ -3166,7 +3170,7 @@ function renderAll(){
       ? `<button class="btn sm ${needsReajuste ? 'reaj-vencido' : 'reaj-proximo'}" onclick="abrirReajuste('${num}')" title="${needsReajuste ? 'Um ano ou mais sem reajuste.' : 'Completa 1 ano no próximo mês.'} Clique para calcular e aplicar no valor do aluguel">${needsReajuste ? '⚠ Aplicar reajuste' : '🔔 Em 1 mês · aplicar'}</button>`
       : '';
 
-    hCad += `<tr ${classAttr}><td><b>${num}</b></td><td>${tagAtual}</td><td>${escapeHtml(nome)}</td><td class="col-reaj">${btnReajustar}</td><td>${txtInicio}<span class="base-reaj">Base: ${txtReajuste}</span></td><td class="num">${brl(s.loc)}</td><td class="num">${brl(s.iptu)}</td><td class="col-acoes"><div class="acoes"><button class="btn sm" onclick="abrirContratos('${num}')" title="Contratos em PDF desta sala">📄 Contratos${qtdCtr ? `<span class="badge-ctr">${qtdCtr}</span>` : ''}</button> <button class="btn sm" onclick="openSala('${num}')">Editar</button> <button class="btn sm" onclick="excluirSala('${num}')">🗑 Excluir</button></div></td></tr>`;
+    hCad += `<tr ${classAttr}><td><b>${num}</b></td><td>${tagAtual}</td><td>${escapeHtml(nome)}</td><td class="col-reaj">${btnReajustar}</td><td>${txtInicio}<span class="base-reaj">Base: ${txtReajuste}</span></td><td class="num">${brl(s.loc)}</td><td class="num">${brl(s.iptu)}</td><td class="num">${escapeHtml(s.inscricaoIptu || '—')}</td><td class="col-acoes"><div class="acoes"><button class="btn sm" onclick="abrirContratos('${num}')" title="Contratos em PDF desta sala">📄 Contratos${qtdCtr ? `<span class="badge-ctr">${qtdCtr}</span>` : ''}</button> <button class="btn sm" onclick="openSala('${num}')">Editar</button> <button class="btn sm" onclick="excluirSala('${num}')">🗑 Excluir</button></div></td></tr>`;
 
     hIptu += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge}</td>${tdReajuste}<td class="num">${brl(s.iptu)}</td><td class="num">${brl(s.iptu/12)}</td><td class="center"><input type="checkbox" ${iptuChk?'checked':''} onchange="salvarUnit('${num}', 'iptu_cobrar', this.checked)" ${disableIfNotOcup}></td></tr>`;
 
