@@ -457,7 +457,7 @@
   <section class="panel" id="panel-cad">
     <div class="card">
       <div class="card-topo"><h2>Cadastro Fixo das Salas</h2>
-        <button class="btn primary" onclick="openSala()">+ Nova Sala</button></div>
+        <div class="acoes"><button class="btn" id="btnIptuAno" onclick="abrirIptu()">🏠 Atualizar IPTU</button> <button class="btn primary" onclick="openSala()">+ Nova Sala</button></div></div>
       <div style="overflow-x:auto;">
         <table id="tblSalas">
           <thead><tr>
@@ -704,6 +704,23 @@
   <div class="dlg-foot">
     <button class="btn" onclick="dlgReajuste.close()">Cancelar</button>
     <button class="btn primary" onclick="confirmarReajuste()">📈 Aplicar Reajuste</button>
+  </div>
+</dialog>
+
+<dialog id="dlgIptu">
+  <div class="dlg-head" id="ipTitulo">Atualizar IPTU</div>
+  <div class="dlg-body">
+    <div id="ipIndice" class="pct-aviso auto" style="margin-bottom:12px;"></div>
+    <div class="grid2">
+      <div class="fld"><label>Percentual de reajuste (%)</label><input class="num" id="ipPct" placeholder="0,00" oninput="previaIptu()"></div>
+      <div class="fld"><label>Vale a partir de (mês)</label><input type="month" id="ipMes"></div>
+    </div>
+    <div id="ipPrevia" style="margin-top:8px;max-height:38vh;overflow:auto;"></div>
+    <p class="hint" style="margin-bottom:0;">É uma estimativa pelo IGP-M. O valor oficial é o do carnê do GDF: quando ele sair, corrija em <b>Editar</b>. Os meses anteriores mantêm o valor antigo.</p>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn" onclick="dlgIptu.close()">Cancelar</button>
+    <button class="btn primary" id="ipAplicar" onclick="confirmarIptu()">🏠 Aplicar em todas</button>
   </div>
 </dialog>
 
@@ -1039,6 +1056,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxXNY_Ua-kQB5KcONNZ9gyc
 // ============================================================
 // Versão exibida no app e nos relatórios. Altere aqui a cada nova entrega.
 // HISTÓRICO
+//   V8.5.0 (02/01/2027) atualização anual do IPTU pelo IGP-M; cada mês mantém o IPTU da sua época.
 //   V8.4.0 (02/01/2027) inscrição do IPTU no cadastro de cada sala.
 //   V8.3.0 (02/01/2027) topo mais baixo: botões menores e régua de escurecer mais curta, em uma linha só.
 //   V8.2.0 (02/01/2027) aviso de reajuste em coluna própria em todas as abas; botões de ação em uma
@@ -1049,7 +1067,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxXNY_Ua-kQB5KcONNZ9gyc
 //                       sobreposição entre aparelhos; cópia diária; abas Início e Config.; padrão visual;
 //                       painel com pagamentos a partir de 01/2027.
 //   V7.5   (01/12/2026) versão anterior.
-const VERSAO_APP = 'V8.4.0';
+const VERSAO_APP = 'V8.5.0';
 const VERSAO_DATA = '02/01/2027';
 (function(){
   const el = document.getElementById('versaoApp');
@@ -2485,12 +2503,15 @@ function salvarNovaSala(){
     if(vig && novoNome && vig.inquilino !== novoNome) vig.inquilino = novoNome;
   }
 
+  const iptuNovo = parseNum(sIptu.value);
+  if(anterior && Number(anterior.iptu) !== iptuNovo) definirIptu(k, iptuNovo, mesHojeReal());
+
   salas[k] = {
-    ...(anterior || {}),
+    ...(anterior || { iptuAno: anoHoje() }),
     status: novoStatus,
     nome: sStatus.value === 'vazia' ? 'VAZIA' : sNome.value.trim(),
     loc: parseNum(sLoc.value),
-    iptu: parseNum(sIptu.value),
+    iptu: iptuNovo,
     inscricaoIptu: document.getElementById('sInscricao').value.replace(/[^0-9a-z]/gi, '').toUpperCase(), // texto: pode terminar em X
     leit: leituraInicial,
     dataInicio: document.getElementById('sInicio').value,
@@ -2873,6 +2894,121 @@ function confirmarReajuste(){
   salvarDados();
 }
 
+// ============================================================
+// IPTU ANUAL (IGP-M do ano anterior, feito em janeiro)
+// s.iptu é o valor atual; s.iptuHist guarda os valores antigos, cada um com
+// o último mês em que valeu ("ate"); s.iptuAno é o ano do valor atual e
+// impede aplicar o índice duas vezes no mesmo ano.
+// ============================================================
+function iptuDoMes(num, m){
+  const s = salas[num] || {};
+  const h = (s.iptuHist || []).filter(x => m <= x.ate).sort((a,b) => a.ate < b.ate ? -1 : 1)[0];
+  return Number(h ? h.valor : s.iptu) || 0;
+}
+function definirIptu(num, novo, mesVig){
+  const s = salas[num];
+  const ate = mesAnterior(mesVig);
+  const antigo = iptuDoMes(num, ate);
+  s.iptuHist = (s.iptuHist || []).filter(x => x.ate < ate);
+  s.iptuHist.push({ ate, valor: antigo });
+  s.iptu = novo;
+  s.iptuAno = Number(mesVig.slice(0,4));
+}
+const anoHoje = () => Number(hojeISO().slice(0,4));
+function salasIptuPendente(){
+  return Object.keys(salas).filter(k => Number(salas[k].iptu) > 0 && !(salas[k].iptuAno >= anoHoje()))
+    .sort((a,b) => a.localeCompare(b, undefined, {numeric:true}));
+}
+const novoIptu = (v, pct) => round2(Number((v * (1 + pct / 100)).toFixed(6)));
+
+// IGP-M de janeiro a dezembro do ano pedido. Só aceita os 12 meses completos.
+async function obterIgpmAno(ano){
+  let dados = null;
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 8000);
+  try{
+    const r = await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.189/dados?formato=json&dataInicial=01/01/${ano}&dataFinal=31/12/${ano}`, { signal: ctrl.signal });
+    if(r.ok) dados = await r.json();
+  } catch(e){ /* bloqueado pelo navegador: tenta pelo Apps Script */ }
+  finally { clearTimeout(t); }
+  if(!Array.isArray(dados) || !dados.length){
+    const j = await chamarApi({ acao: 'igpm' });
+    if(!j.ok) throw new Error(j.erro || 'Falha ao consultar o IGP-M.');
+    dados = j.dados;
+  }
+  const doAno = (Array.isArray(dados) ? dados : []).filter(d => String(d.data).endsWith('/' + ano));
+  if(new Set(doAno.map(d => d.data)).size !== 12 || doAno.length !== 12) throw new Error(`o Banco Central ainda não tem os 12 meses de ${ano}`);
+  const fator = doAno.reduce((f, d) => f * (1 + parseFloat(String(d.valor).replace(',', '.')) / 100), 1);
+  return { pct: Number(((fator - 1) * 100).toFixed(2)), periodo: `jan/${ano} a dez/${ano}` };
+}
+
+let iptuIndice = null;
+async function abrirIptu(){
+  if(!dataLoaded) return;
+  confirmarCampoEmEdicao();
+  const ano = anoHoje();
+  const box = el('ipIndice');
+  iptuIndice = null;
+  el('ipTitulo').textContent = `Atualizar IPTU de ${ano}`;
+  el('ipPct').value = '';
+  el('ipMes').value = mesHojeReal();
+  const pendentes = salasIptuPendente();
+  el('ipPct').disabled = el('ipMes').disabled = el('ipAplicar').disabled = !pendentes.length;
+  box.className = 'pct-aviso ' + (pendentes.length ? 'auto' : 'ok');
+  box.textContent = pendentes.length ? `⏳ Buscando o IGP-M de ${ano - 1} no Banco Central...`
+    : `✔ O IPTU de ${ano} já está lançado em todas as salas. A próxima atualização é em janeiro de ${ano + 1}.`;
+  previaIptu();
+  dlgIptu.showModal();
+  if(!pendentes.length) return;
+  try{
+    const ind = await obterIgpmAno(ano - 1);
+    if(!dlgIptu.open) return;
+    iptuIndice = ind;
+    if(el('ipPct').value.trim() === '') el('ipPct').value = brl(Math.max(0, ind.pct));
+    box.className = 'pct-aviso ok';
+    box.textContent = `✔ IGP-M de ${ind.periodo}: ${brl(ind.pct)}%` + (ind.pct < 0 ? '. Índice negativo: será aplicado 0%.' : '');
+  } catch(erro){
+    box.className = 'pct-aviso err';
+    box.textContent = `⚠️ Não foi possível buscar o IGP-M (${erro.message}). Digite o percentual manualmente.`;
+  }
+  previaIptu();
+}
+
+function previaIptu(){
+  const txt = el('ipPct').value.trim();
+  const pend = salasIptuPendente();
+  if(!pend.length || txt === ''){ el('ipPrevia').innerHTML = ''; return; }
+  const pct = Math.max(0, parseNum(txt));
+  let a = 0, n = 0;
+  const linhas = pend.map(k => {
+    const v = Number(salas[k].iptu), nv = novoIptu(v, pct);
+    a += v; n += nv;
+    return `<tr><td><b>${escapeHtml(k)}</b></td><td class="num">${brl(v)}</td><td class="num">${brl(nv)}</td></tr>`;
+  }).join('');
+  el('ipPrevia').innerHTML = `<table><thead><tr><th>Sala</th><th class="num">Atual (R$)</th><th class="num">Novo (R$)</th></tr></thead><tbody>${linhas}</tbody>` +
+    `<tfoot><tr class="total"><td>TOTAL</td><td class="num">${brl(a)}</td><td class="num">${brl(n)}</td></tr></tfoot></table>`;
+}
+
+function confirmarIptu(){
+  const txt = el('ipPct').value.trim();
+  const mesVig = el('ipMes').value;
+  const pend = salasIptuPendente();
+  if(!pend.length) return;
+  if(!/^\d+([.,]\d+)?$/.test(txt)) return alert('Informe o percentual de reajuste, igual ou maior que zero.');
+  if(!/^\d{4}-\d{2}$/.test(mesVig) || Number(mesVig.slice(0,4)) !== anoHoje()) return alert(`Informe um mês de ${anoHoje()}.`);
+  const pct = parseNum(txt);
+  if(!confirm(`Aplicar ${brl(pct)}% no IPTU de ${pend.length} sala(s), a partir de ${formatMonth(mesVig)}?` +
+    (mesVig < mesHojeReal() ? '\n\n⚠️ O mês escolhido já passou: boletos já emitidos podem ficar diferentes.' : ''))) return;
+  pend.forEach(k => {
+    const s = salas[k], anterior = Number(s.iptu), novo = novoIptu(anterior, pct);
+    definirIptu(k, novo, mesVig);
+    (s.reajustesIptu = s.reajustesIptu || []).push({ data: hojeISO(), mesVigencia: mesVig, indice: 'IGP-M', periodo: iptuIndice ? iptuIndice.periodo : '',
+      pctAplicado: pct, manual: !iptuIndice || Math.abs(Math.max(0, iptuIndice.pct) - pct) > 0.005, anterior, novo });
+  });
+  dlgIptu.close();
+  salvarDados();
+}
+
 // Busca a leitura anterior de forma robusta: percorre meses anteriores
 // até encontrar um valor lançado; se não encontrar nenhum, cai na leitura
 // inicial cadastrada na sala (corrigindo o bug do primeiro mês).
@@ -2995,7 +3131,7 @@ function calcularCompetencia(){
     }
 
     c.valorCeb = cebChk && c.isOcup && salasParaRateioCeb > 0 ? (mDados.globais.ceb / salasParaRateioCeb) : 0;
-    c.valorIptu = c.u.iptu_cobrar ? (c.s.iptu / 12) : 0;
+    c.valorIptu = c.u.iptu_cobrar ? (iptuDoMes(num, curMonth) / 12) : 0;
 
     let valorExtra = c.u.extra_cobrar ? parseNum(c.u.extra_valor) : 0;
     c.total = c.isOcup ? (c.loc + c.valorIptu + c.valorAgua + c.valorCeb + valorExtra) : 0;
@@ -3172,7 +3308,7 @@ function renderAll(){
 
     hCad += `<tr ${classAttr}><td><b>${num}</b></td><td>${tagAtual}</td><td>${escapeHtml(nome)}</td><td class="col-reaj">${btnReajustar}</td><td>${txtInicio}<span class="base-reaj">Base: ${txtReajuste}</span></td><td class="num">${brl(s.loc)}</td><td class="num">${brl(s.iptu)}</td><td class="num">${escapeHtml(s.inscricaoIptu || '—')}</td><td class="col-acoes"><div class="acoes"><button class="btn sm" onclick="abrirContratos('${num}')" title="Contratos em PDF desta sala">📄 Contratos${qtdCtr ? `<span class="badge-ctr">${qtdCtr}</span>` : ''}</button> <button class="btn sm" onclick="openSala('${num}')">Editar</button> <button class="btn sm" onclick="excluirSala('${num}')">🗑 Excluir</button></div></td></tr>`;
 
-    hIptu += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge}</td>${tdReajuste}<td class="num">${brl(s.iptu)}</td><td class="num">${brl(s.iptu/12)}</td><td class="center"><input type="checkbox" ${iptuChk?'checked':''} onchange="salvarUnit('${num}', 'iptu_cobrar', this.checked)" ${disableIfNotOcup}></td></tr>`;
+    hIptu += `<tr ${classAttr}><td><b>${num}</b></td><td>${nomeMesComBadge}</td>${tdReajuste}<td class="num">${brl(iptuDoMes(num, curMonth))}</td><td class="num">${brl(iptuDoMes(num, curMonth)/12)}</td><td class="center"><input type="checkbox" ${iptuChk?'checked':''} onchange="salvarUnit('${num}', 'iptu_cobrar', this.checked)" ${disableIfNotOcup}></td></tr>`;
 
     const cAgua = calc[num] || {};
     const aguaAtiva = aguaChk && (modoRateioAgua !== 'linear' || isOcup || !vaziaForaDoLinear(curMonth)); // sala vazia fora do rateio linear
@@ -3232,6 +3368,11 @@ function renderAll(){
   }
 
   renderConsistencia();
+
+  // Em janeiro o botão avisa que falta atualizar o IPTU do ano
+  const faltaIptu = salasIptuPendente().length > 0;
+  el('btnIptuAno').textContent = faltaIptu ? `⚠ Atualizar IPTU ${anoHoje()}` : '🏠 Atualizar IPTU';
+  el('btnIptuAno').classList.toggle('reaj-vencido', faltaIptu);
 
   document.querySelector('#tblSalas tbody').innerHTML = hCad;
   document.querySelector('#tblIptu tbody').innerHTML = hIptu;
